@@ -72,11 +72,9 @@ export default function RegisterPage() {
         <Link to="/" onClick={handleBack}>&larr; BACK TO BAYANSAFE</Link>
       </nav>
 
-      <div className="section-top section-top--logo">
-        <Link className="logo" to="/" aria-label="Back to BAYANSAFE">
-          <img src={config.brand.logo} alt={config.brand.name} />
-        </Link>
-      </div>
+      <Link className="logo" to="/" aria-label="Back to BAYANSAFE">
+        <img src={config.brand.logo} alt={config.brand.name} />
+      </Link>
 
       <RegistrationSection pageMode />
 
