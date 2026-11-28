@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import NavPill from '../components/NavPill';
 import SiteFooter from '../components/SiteFooter';
 import { useSiteConfig } from '../hooks/useSiteConfig';
+import { MIN_SHOW, buildSkeleton } from '../lib/skeleton';
 
 function chapterNumber(chapter) {
   if (!chapter) return '-';
@@ -35,6 +36,7 @@ function formatTime(seconds) {
 
 export default function LeaderboardPage() {
   const config = useSiteConfig();
+  const skeletonRef = useRef(null);
   const PAGE_SIZE = 10;
   const [allScores, setAllScores] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -64,6 +66,24 @@ export default function LeaderboardPage() {
   }, []);
 
   useEffect(() => { setPage(0); }, [query, searchColumn, sortKey, sortDir]);
+
+  const showSkeleton = useCallback(() => {
+    const skeleton = skeletonRef.current;
+    if (!skeleton) return;
+    buildSkeleton(skeleton, 'leaderboard');
+    skeleton.classList.add('is-active');
+  }, []);
+
+  const hideSkeleton = useCallback(() => {
+    skeletonRef.current?.classList.remove('is-active');
+  }, []);
+
+  useEffect(() => {
+    if (!skeletonRef.current) return undefined;
+    showSkeleton();
+    const timer = window.setTimeout(hideSkeleton, MIN_SHOW);
+    return () => window.clearTimeout(timer);
+  }, [showSkeleton, hideSkeleton]);
 
   const q = query.trim().toLowerCase();
   const filteredScores = allScores
@@ -95,6 +115,7 @@ export default function LeaderboardPage() {
 
   return (
     <>
+      <div id="pageSkeleton" ref={skeletonRef} className="page-skeleton" aria-hidden="true" />
       <NavPill items={config.nav} active="leaderboard" />
 
       <div className="frame frame-inner about-page-frame">
