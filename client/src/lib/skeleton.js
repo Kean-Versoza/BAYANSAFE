@@ -208,8 +208,8 @@ export function buildSkeleton(sk, id) {
     sec.querySelectorAll('.panel p, .panel li').forEach((el) => paintLines(sk, flow, el));
   } else if (id === 'leaderboard') {
     const panel = sec.querySelector('.panel') || sec;
-    paintBox(sk, flow, panel, 'sk-card');
-    sec.querySelectorAll('.about-lead, h1').forEach((el) => paintLines(sk, flow, el));
+    paintBox(sk, fixed, panel, 'sk-card');
+    panel.querySelectorAll('h1, .about-lead').forEach((el) => paintLines(sk, fixed, el));
   } else if (id === 'account') {
     const form = sec.querySelector('.account-card, .reg-form');
     if (form) {
