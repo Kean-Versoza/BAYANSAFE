@@ -2219,3 +2219,7 @@ html.snap-scroll {
     .lb-search-desktop { display: none !important; }
     .lb-search-mobile { display: flex !important; }
 }
+
+@media (max-width: 768px) {
+    .register-back-mobile { display: none !important; }
+}
