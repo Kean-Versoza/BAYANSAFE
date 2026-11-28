@@ -209,8 +209,7 @@ export function buildSkeleton(sk, id) {
   } else if (id === 'leaderboard') {
     const panel = sec.querySelector('.panel') || sec;
     paintBox(sk, flow, panel, 'sk-card');
-    panel.querySelectorAll('th, td').forEach((el) => paintLines(sk, flow, el));
-    panel.querySelectorAll('input, select, button').forEach((el) => paintBox(sk, flow, el, 'sk'));
+    sec.querySelectorAll('.about-lead, h1').forEach((el) => paintLines(sk, flow, el));
   } else if (id === 'account') {
     const form = sec.querySelector('.account-card, .reg-form');
     if (form) {
