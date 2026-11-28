@@ -104,7 +104,7 @@ export default function LeaderboardPage() {
           </Link>
         </header>
 
-        <main id="leaderboard" className="panel about-panel">
+        <main id="leaderboard" className="panel about-panel leaderboard-panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
             <h1 style={{ margin: 0 }}>Leaderboards</h1>
             <div className="lb-search-desktop" style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
@@ -116,24 +116,26 @@ export default function LeaderboardPage() {
               />
             </div>
           </div>
-          <div className="lb-search-desktop" style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.4rem', marginTop: '0.3rem' }}>
-            <select value={searchColumn} onChange={(e) => setSearchColumn(e.target.value)} style={{ padding: '0.3rem 0.5rem' }}>
-              <option value="all">All</option>
-              <option value="player">Player</option>
-              <option value="chapter">Chapter</option>
-              <option value="level">Level</option>
-              <option value="time">Best Time</option>
-              <option value="points">Points</option>
-            </select>
-            <button
-              type="button"
-              onClick={() => { setQuery(''); setSearchColumn('all'); }}
-              style={{ padding: '0.3rem 0.6rem' }}
-            >
-              Clear
-            </button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <p className="about-lead" style={{ margin: 0 }}>Top scores from players around the world.</p>
+            <div className="lb-search-desktop" style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+              <select value={searchColumn} onChange={(e) => setSearchColumn(e.target.value)} style={{ padding: '0.3rem 0.5rem' }}>
+                <option value="all">All</option>
+                <option value="player">Player</option>
+                <option value="chapter">Chapter</option>
+                <option value="level">Level</option>
+                <option value="time">Best Time</option>
+                <option value="points">Points</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => { setQuery(''); setSearchColumn('all'); }}
+                style={{ padding: '0.3rem 0.6rem' }}
+              >
+                Clear
+              </button>
+            </div>
           </div>
-          <p className="about-lead">Top scores from players around the world.</p>
 
           <div className="lb-search-mobile" style={{ display: 'none', flexDirection: 'column', gap: '0.4rem', marginTop: '0.5rem' }}>
             <input
@@ -160,8 +162,6 @@ export default function LeaderboardPage() {
               </button>
             </div>
           </div>
-
-
 
           {loading ? (
             <p className="about-lead">Loading scores...</p>
