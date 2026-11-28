@@ -173,7 +173,7 @@
     /* The registration page shows the brand logo on all screens. */
     body[data-section="register"] .logo {
         display: block;
-        z-index: 9999 !important;
+        z-index: 145;   /* below the skeleton (150) so the loader covers it */
     }
     @media (max-width: 768px) {
         body[data-section="register"] .logo {
