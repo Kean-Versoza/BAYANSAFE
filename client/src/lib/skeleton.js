@@ -189,7 +189,7 @@ export function buildSkeleton(sk, id) {
 
   // brand logo (not on Home)
   if (id !== 'home') {
-    const logoImg = document.querySelector('#about .logo img') || document.querySelector('#leaderboard .about-logo img') || document.querySelector('.account-frame .logo img');
+    const logoImg = document.querySelector('#about .logo img') || document.querySelector('#leaderboard .about-logo img') || document.querySelector('.account-frame .logo img') || document.querySelector('body[data-section="register"] .logo img') || document.querySelector('.logo img');
     paintInk(sk, fixed, logoImg, '0.6rem');
   }
 
