@@ -170,11 +170,9 @@
         pointer-events: none;
     }
 
-    /* The registration page shows the brand logo on desktop only. */
-    @media (max-width: 768px) {
-        body[data-section="register"] .logo {
-            display: none;
-        }
+    /* The registration page shows the brand logo on all screens. */
+    body[data-section="register"] .logo {
+        display: block;
     }
 
     /* The logo is fixed, so About's copy already follows you into Registration.
