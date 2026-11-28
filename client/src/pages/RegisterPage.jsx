@@ -47,7 +47,7 @@ export default function RegisterPage() {
     <>
       <div id="pageSkeleton" ref={skeletonRef} className="page-skeleton" aria-hidden="true" />
 
-      <NavPill items={config.nav.filter((item) => item.id !== 'home')} active="register" />
+      <NavPill items={config.nav} active="register" />
 
       <Link className="logo" to="/" aria-label="Back to BAYANSAFE">
         <img src={config.brand.logo} alt={config.brand.name} />
