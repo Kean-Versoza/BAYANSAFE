@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 
 import NavPill from '../components/NavPill';
 import RegistrationSection from '../sections/RegistrationSection';
