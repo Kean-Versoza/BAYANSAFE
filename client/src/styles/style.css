@@ -175,6 +175,11 @@
         display: block;
         z-index: 9999 !important;
     }
+    @media (max-width: 768px) {
+        body[data-section="register"] .logo {
+            z-index: 1 !important;   /* behind the mobile nav drawer */
+        }
+    }
 
     /* The logo is fixed, so About's copy already follows you into Registration.
     This hides the second copy so two logos never stack on top of each other. */
