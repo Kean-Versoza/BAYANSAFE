@@ -173,6 +173,7 @@
     /* The registration page shows the brand logo on all screens. */
     body[data-section="register"] .logo {
         display: block;
+        z-index: 9999 !important;
     }
 
     /* The logo is fixed, so About's copy already follows you into Registration.
