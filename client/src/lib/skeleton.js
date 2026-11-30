@@ -10,7 +10,7 @@
 
 // Settings
 export const SHOW_LOADER_ON_NAV = true; // true: skeleton flashes on a nav jump. false: smooth scroll only
-export const MIN_SHOW = 450; // ms the skeleton stays after the page loads
+export const MIN_SHOW = 451; // ms the skeleton stays after the page loads
 export const LEAVE_DELAY = 300; // ms the skeleton fades in before a nav jump
 export const NAV_LOADER_MS = 400; // ms the skeleton stays after a nav jump
 export const FORM_LOADER_MS = 700; // ms the registration form shows a skeleton when it opens (0 = off)
