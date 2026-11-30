@@ -74,7 +74,7 @@ export default function HelpPage() {
         <Link to="/" onClick={handleBack}>&larr; BACK TO BAYANSAFE</Link>
       </nav>
 
-      <div className="frame frame-inner help-frame">
+      <div className="section frame frame-inner help-frame">
         <header className="help-top">
           <Link className="help-logo" to="/" aria-label="Back to BAYANSAFE">
             <img src="/images/logo.png" alt="BAYANSAFE" />

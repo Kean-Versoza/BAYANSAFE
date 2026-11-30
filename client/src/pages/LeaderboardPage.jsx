@@ -121,7 +121,7 @@ export default function LeaderboardPage() {
       <div id="pageSkeleton" ref={skeletonRef} className="page-skeleton" aria-hidden="true" />
       <NavPill items={config.nav} active="leaderboard" />
 
-      <div className="frame frame-inner about-page-frame">
+      <div className="section frame frame-inner about-page-frame">
         <header className="about-top">
           <Link className="about-logo" to="/" aria-label="Back to BAYANSAFE">
             <img src="/images/logo.png" alt="BAYANSAFE" />

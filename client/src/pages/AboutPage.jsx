@@ -75,7 +75,7 @@ export default function AboutPage() {
         <Link to="/">&larr; BACK TO BAYANSAFE</Link>
       </nav>
 
-      <div className="frame frame-inner about-page-frame">
+      <div className="section frame frame-inner about-page-frame">
         <header className="about-top">
           <Link className="about-logo" to="/" aria-label="Back to BAYANSAFE">
             <img src="/images/logo.png" alt="BAYANSAFE" />
