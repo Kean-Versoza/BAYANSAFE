@@ -179,6 +179,7 @@ export default function LeaderboardPage() {
               </select>
               <button
                 type="button"
+                disabled={sortKey === 'none'}
                 onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
                 style={{ padding: '0.3rem 0.6rem' }}
               >
