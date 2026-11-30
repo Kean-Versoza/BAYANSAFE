@@ -179,10 +179,13 @@ export default function LeaderboardPage() {
               </select>
               <button
                 type="button"
-                onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                onClick={() => {
+                  if (sortKey === 'none') { setSortKey('points'); setSortDir('desc'); }
+                  else setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+                }}
                 style={{ padding: '0.3rem 0.6rem' }}
               >
-                {sortDir === 'asc' ? 'Asc' : 'Desc'}
+                {sortKey === 'none' ? 'None' : (sortDir === 'asc' ? 'Asc' : 'Desc')}
               </button>
               <button
                 type="button"
