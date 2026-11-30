@@ -127,55 +127,26 @@ export default function LeaderboardPage() {
         </header>
 
         <main id="leaderboard" className="panel about-panel leaderboard-panel">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <h1 style={{ margin: 0 }}>Leaderboards</h1>
-            <div className="lb-search-desktop" style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search..."
-                style={{ width: '220px', padding: '0.3rem 0.5rem' }}
-              />
-            </div>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <p className="about-lead" style={{ margin: 0 }}>Top scores from players around the world.</p>
-            <div className="lb-search-desktop" style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-              <select value={searchColumn} onChange={(e) => setSearchColumn(e.target.value)} style={{ padding: '0.3rem 0.5rem' }}>
-                <option value="all">All</option>
-                <option value="player">Player</option>
-                <option value="chapter">Chapter</option>
-                <option value="level">Level</option>
-                <option value="time">Best Time</option>
-                <option value="points">Points</option>
-              </select>
-              <button
-                type="button"
-                onClick={() => { setQuery(''); setSearchColumn('all'); setSortKey('none'); setSortDir('desc'); setPage(0); }}
-                style={{ padding: '0.3rem 0.6rem' }}
-              >
-                Clear
-              </button>
-            </div>
-          </div>
+          <h1 style={{ margin: 0 }}>Leaderboards</h1>
+          <p className="about-lead" style={{ margin: '0.25rem 0 0.5rem' }}>Top scores from players around the world.</p>
 
-          <div className="lb-search-mobile" style={{ display: 'none', flexDirection: 'column', gap: '0.4rem', marginTop: '0.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginBottom: '0.5rem' }}>
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search..."
               style={{ width: '100%', padding: '0.3rem 0.5rem' }}
             />
-
-            <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ whiteSpace: 'nowrap' }}>Sort by :</span>
               <select value={sortKey} onChange={(e) => { setSortKey(e.target.value); setSortDir('desc'); }} style={{ padding: '0.3rem 0.5rem', flex: 1 }}>
-                <option value="none">None</option>
+                <option value="all">All</option>
                 <option value="player">Player</option>
                 <option value="chapter">Chapter</option>
                 <option value="level">Level</option>
                 <option value="time">Best Time</option>
                 <option value="points">Points</option>
+                <option value="none">None</option>
               </select>
               <button
                 type="button"
@@ -239,17 +210,17 @@ export default function LeaderboardPage() {
                 </table>
               </div>
 
-            <div className="lb-cards-mobile" style={{ display: 'none' }}>
-              {pageScores.map((s, i) => (
-                <div key={i} style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '0.75rem', marginBottom: '0.75rem' }}>
-                  <div style={{ fontWeight: 'bold' }}>{s.username}</div>
-                  <div>Chapter: {chapterNumber(s.chapter)}</div>
-                  <div>Level: {levelNumber(s.level)}</div>
-                  <div>Best Time: {formatTime(s.best_time)}</div>
-                  <div>Points: {s.score}</div>
-                </div>
-              ))}
-            </div>
+              <div className="lb-cards-mobile" style={{ display: 'none' }}>
+                {pageScores.map((s, i) => (
+                  <div key={i} style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '0.75rem', marginBottom: '0.75rem' }}>
+                    <div style={{ fontWeight: 'bold' }}>{s.username}</div>
+                    <div>Chapter: {chapterNumber(s.chapter)}</div>
+                    <div>Level: {levelNumber(s.level)}</div>
+                    <div>Best Time: {formatTime(s.best_time)}</div>
+                    <div>Points: {s.score}</div>
+                  </div>
+                ))}
+              </div>
 
               {totalPages > 1 && (
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginTop: '1rem', flexWrap: 'wrap' }}>
