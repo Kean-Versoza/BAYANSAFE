@@ -183,11 +183,21 @@ export function buildSkeleton(sk, id) {
   if (window.innerWidth > 768) {
     paintBox(sk, fixed, nav, 'sk-pill');
     if (nav) nav.querySelectorAll('a').forEach((a) => paintBox(sk, fixed, a, 'sk'));
+  } else {
+    // mobile nav drawer: paint it as a full-height panel on the left
+    const drawer = document.querySelector('.nav-pill');
+    if (drawer) {
+      const r = drawer.getBoundingClientRect();
+      // drawer is off-screen by default (translateX(-100%)); paint at left=0
+      paintBox(sk, fixed, drawer, 'sk-pill');
+    }
+    const toggle = document.querySelector('.nav-toggle');
+    if (toggle) paintBox(sk, fixed, toggle, 'sk');
   }
 
   // brand logo (not on Home)
   if (id !== 'home') {
-    const logoImg = document.querySelector('#about .logo img') || document.querySelector('#leaderboard .about-logo img') || document.querySelector('.account-frame .logo img') || document.querySelector('body[data-section="register"] .logo img') || document.querySelector('.logo img');
+    const logoImg = document.querySelector('#about .logo img') || document.querySelector('#leaderboard .about-logo img') || document.querySelector('.about-logo img') || document.querySelector('.legal-logo img') || document.querySelector('.help-logo img') || document.querySelector('.account-frame .logo img') || document.querySelector('body[data-section="register"] .logo img') || document.querySelector('.logo img');
     paintInk(sk, fixed, logoImg, '0.6rem');
   }
 
@@ -259,3 +269,5 @@ export function buildSkeleton(sk, id) {
     paintBox(sk, fixed, cb.querySelector('button'), 'sk');
   }
 }
+
+
