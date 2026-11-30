@@ -151,7 +151,7 @@ export default function LeaderboardPage() {
               </select>
               <button
                 type="button"
-                onClick={() => { setQuery(''); setSearchColumn('all'); setSortKey('points'); setSortDir('desc'); setPage(0); }}
+                onClick={() => { setQuery(''); setSearchColumn('all'); setSortKey('none'); setSortDir('desc'); setPage(0); }}
                 style={{ padding: '0.3rem 0.6rem' }}
               >
                 Clear
@@ -186,7 +186,7 @@ export default function LeaderboardPage() {
               </button>
               <button
                 type="button"
-                onClick={() => { setQuery(''); setSearchColumn('all'); setSortKey('points'); setSortDir('desc'); setPage(0); }}
+                onClick={() => { setQuery(''); setSearchColumn('all'); setSortKey('none'); setSortDir('desc'); setPage(0); }}
                 style={{ padding: '0.3rem 0.6rem' }}
               >
                 Clear
