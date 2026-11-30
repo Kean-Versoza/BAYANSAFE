@@ -182,6 +182,22 @@ export default function LeaderboardPage() {
                 Clear
               </button>
             </div>
+            <div style={{ display: 'flex', gap: '0.4rem' }}>
+              <select value={sortKey} onChange={(e) => { setSortKey(e.target.value); setSortDir('desc'); }} style={{ padding: '0.3rem 0.5rem', flex: 1 }}>
+                <option value="player">Sort: Player</option>
+                <option value="chapter">Sort: Chapter</option>
+                <option value="level">Sort: Level</option>
+                <option value="time">Sort: Best Time</option>
+                <option value="points">Sort: Points</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                style={{ padding: '0.3rem 0.6rem' }}
+              >
+                {sortDir === 'asc' ? 'Asc' : 'Desc'}
+              </button>
+            </div>
           </div>
 
           {loading ? (
