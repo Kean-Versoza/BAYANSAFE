@@ -37,7 +37,7 @@ function formatTime(seconds) {
 export default function LeaderboardPage() {
   const config = useSiteConfig();
   const skeletonRef = useRef(null);
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = (typeof window !== 'undefined' && window.innerWidth <= 768) ? 5 : 10;
   const [allScores, setAllScores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
