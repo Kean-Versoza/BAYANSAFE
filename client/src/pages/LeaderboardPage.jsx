@@ -99,6 +99,7 @@ export default function LeaderboardPage() {
       return haystack.toLowerCase().includes(q);
     })
     .sort((a, b) => {
+      if (sortKey === 'none') return 0;
       let va, vb;
       if (sortKey === 'player') { va = String(a.username ?? ''); vb = String(b.username ?? ''); }
       else if (sortKey === 'chapter') { va = String(a.chapter ?? ''); vb = String(b.chapter ?? ''); }
@@ -169,6 +170,7 @@ export default function LeaderboardPage() {
             <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
               <span style={{ whiteSpace: 'nowrap' }}>Sort by :</span>
               <select value={sortKey} onChange={(e) => { setSortKey(e.target.value); setSortDir('desc'); }} style={{ padding: '0.3rem 0.5rem', flex: 1 }}>
+                <option value="none">None</option>
                 <option value="player">Player</option>
                 <option value="chapter">Chapter</option>
                 <option value="level">Level</option>
