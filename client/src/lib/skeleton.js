@@ -3,7 +3,7 @@
  *
  * Ported 1:1 from the original inline <script> in `templates/base.html`.
  * Everything here is deliberately imperative: the loader measures the *real*
- * DOM (rects, text line boxes, transparent PNG bounds) and paints matching
+ * DOM (rects, text line boxes, transparenopet PNG bounds) and paints matching
  * grey boxes on top of it. React owns the `#pageSkeleton` container, this
  * module owns what goes inside it.
  */
@@ -175,12 +175,10 @@ export function buildSkeleton(sk, id) {
   sk.textContent = '';
 
   const sec = document.getElementById(id) || document.getElementById('home');
-  if (!sec) return;
 
   const fixed = { x: 0, y: 0 }; // nav, logo, cookie bar stay on screen
-  const flow = { x: 0, y: sec.getBoundingClientRect().top }; // after the jump the section top is the screen top
 
-  // nav pill + its three tabs (desktop only; on phones the drawer is hidden)
+  // nav pill + its tabs (desktop only; on phones the drawer is hidden)
   const nav = document.querySelector('.nav-pill');
   if (window.innerWidth > 768) {
     paintBox(sk, fixed, nav, 'sk-pill');
@@ -193,25 +191,28 @@ export function buildSkeleton(sk, id) {
     paintInk(sk, fixed, logoImg, '0.6rem');
   }
 
+  const flowSec = sec || document.querySelector('.panel, main, .frame, body');
+  const flow = { x: 0, y: flowSec.getBoundingClientRect().top }; // after the jump the section top is the screen top
+
   if (id === 'home') {
-    paintInk(sk, flow, sec.querySelector('.main-banner img'), '1rem');
-    paintLines(sk, flow, sec.querySelector('.tagline'));
-    sec.querySelectorAll('.btn-yellow.main-trigger').forEach((btn) => paintBox(sk, flow, btn, 'sk'));
+    paintInk(sk, flow, flowSec.querySelector('.main-banner img'), '1rem');
+    paintLines(sk, flow, flowSec.querySelector('.tagline'));
+    flowSec.querySelectorAll('.btn-yellow.main-trigger').forEach((btn) => paintBox(sk, flow, btn, 'sk'));
     // fixed bars that stay on screen
     const cookie = document.querySelector('.cookie-banner');
     paintBox(sk, fixed, cookie, 'sk');
     const footer = document.querySelector('.site-footer');
     paintBox(sk, fixed, footer, 'sk');
   } else if (id === 'about') {
-    paintBox(sk, flow, sec.querySelector('.panel'), 'sk-card');
-    sec.querySelectorAll('.disaster-icon').forEach((ic) => paintBox(sk, flow, ic, 'sk'));
-    sec.querySelectorAll('.panel p, .panel li').forEach((el) => paintLines(sk, flow, el));
+    paintBox(sk, flow, flowSec.querySelector('.panel'), 'sk-card');
+    flowSec.querySelectorAll('.disaster-icon').forEach((ic) => paintBox(sk, flow, ic, 'sk'));
+    flowSec.querySelectorAll('.panel p, .panel li').forEach((el) => paintLines(sk, flow, el));
   } else if (id === 'leaderboard') {
-    const panel = sec.querySelector('.panel') || sec;
+    const panel = flowSec.querySelector('.panel') || flowSec;
     paintBox(sk, fixed, panel, 'sk-card');
     panel.querySelectorAll('h1, .about-lead').forEach((el) => paintLines(sk, fixed, el));
   } else if (id === 'account') {
-    const form = sec.querySelector('.account-card, .reg-form');
+    const form = flowSec.querySelector('.account-card, .reg-form');
     if (form) {
       paintBox(sk, flow, form, 'sk-card');
       paintFormContents(sk, flow, form);
@@ -222,17 +223,17 @@ export function buildSkeleton(sk, id) {
     const form = document.querySelector('.contact-form');
     if (form) paintBox(sk, flow, form, 'sk-card');
   } else if (id === 'legal') {
-    const panel = sec.querySelector('.legal-panel, .panel');
+    const panel = flowSec.querySelector('.legal-panel, .panel');
     if (panel) paintBox(sk, flow, panel, 'sk-card');
   } else {
-    const form = sec.querySelector('.reg-form');
+    const form = flowSec.querySelector('.reg-form');
     if (form && !form.classList.contains('hidden-form')) {
       paintBox(sk, flow, form, 'sk-card');
       paintFormContents(sk, flow, form);
     } else {
-      paintBox(sk, flow, sec.querySelector('#openFormBtn'), 'sk');
+      paintBox(sk, flow, flowSec.querySelector('#openFormBtn'), 'sk');
     }
-    paintLines(sk, flow, sec.querySelector('.tagline'));
+    paintLines(sk, flow, flowSec.querySelector('.tagline'));
   }
 
   // cookie bar, when it is showing
