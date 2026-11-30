@@ -182,6 +182,13 @@ export default function LeaderboardPage() {
                 {sortDir === 'asc' ? 'Asc' : 'Desc'}
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => { setQuery(''); setSearchColumn('all'); }}
+              style={{ padding: '0.3rem 0.6rem', alignSelf: 'flex-start' }}
+            >
+              Clear
+            </button>
           </div>
 
           {loading ? (
