@@ -150,7 +150,7 @@ export default function LeaderboardPage() {
               </select>
               <button
                 type="button"
-                onClick={() => { setQuery(''); setSearchColumn('all'); }}
+                onClick={() => { setQuery(''); setSearchColumn('all'); setSortKey('points'); setSortDir('desc'); setPage(0); }}
                 style={{ padding: '0.3rem 0.6rem' }}
               >
                 Clear
