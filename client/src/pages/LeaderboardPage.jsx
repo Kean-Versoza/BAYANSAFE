@@ -43,7 +43,7 @@ export default function LeaderboardPage() {
   const [page, setPage] = useState(0);
   const [query, setQuery] = useState('');
   const [searchColumn, setSearchColumn] = useState('all');
-  const [sortKey, setSortKey] = useState('points');
+  const [sortKey, setSortKey] = useState('none');
   const [sortDir, setSortDir] = useState('desc');
 
   useEffect(() => {
