@@ -1205,7 +1205,7 @@
 .page-skeleton {
     position: fixed;
     inset: 0;
-    z-index: 150;                         /* above the real nav, logo and cookie bar */
+    z-index: 200;                         /* above the real nav, logo and cookie bar (incl. mobile toggle 160) */
     overflow: hidden;
     background: linear-gradient(180deg, rgba(143, 208, 255, 0.95) 0%, rgba(190, 226, 150, 0.95) 100%);
     opacity: 0;
