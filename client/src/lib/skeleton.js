@@ -191,6 +191,12 @@ export function buildSkeleton(sk, id) {
     paintInk(sk, fixed, logoImg, '0.6rem');
   }
 
+  // back button (single) on non-home pages
+  if (id !== 'home') {
+    const backBtn = document.querySelector('.nav-pill--single');
+    if (backBtn) paintBox(sk, fixed, backBtn, 'sk');
+  }
+
   const flowSec = sec || document.querySelector('.panel, main, .frame, body');
   const flow = { x: 0, y: flowSec.getBoundingClientRect().top }; // after the jump the section top is the screen top
 
@@ -221,10 +227,19 @@ export function buildSkeleton(sk, id) {
     const logo = document.querySelector('.help-logo img');
     paintInk(sk, flow, logo, '0.6rem');
     const form = document.querySelector('.contact-form');
-    if (form) paintBox(sk, flow, form, 'sk-card');
+    if (form) {
+      paintBox(sk, flow, form, 'sk-card');
+      form.querySelectorAll('p, label, input, textarea, button').forEach((el) => {
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'BUTTON') paintBox(sk, flow, el, 'sk');
+        else paintLines(sk, flow, el);
+      });
+    }
   } else if (id === 'legal') {
     const panel = flowSec.querySelector('.legal-panel, .panel');
-    if (panel) paintBox(sk, flow, panel, 'sk-card');
+    if (panel) {
+      paintBox(sk, flow, panel, 'sk-card');
+      panel.querySelectorAll('h1, h2, p, li').forEach((el) => paintLines(sk, flow, el));
+    }
   } else {
     const form = flowSec.querySelector('.reg-form');
     if (form && !form.classList.contains('hidden-form')) {
