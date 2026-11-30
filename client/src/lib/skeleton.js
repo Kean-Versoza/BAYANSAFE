@@ -184,13 +184,7 @@ export function buildSkeleton(sk, id) {
     paintBox(sk, fixed, nav, 'sk-pill');
     if (nav) nav.querySelectorAll('a').forEach((a) => paintBox(sk, fixed, a, 'sk'));
   } else {
-    // mobile nav drawer: paint it as a full-height panel on the left
-    const drawer = document.querySelector('.nav-pill');
-    if (drawer) {
-      const r = drawer.getBoundingClientRect();
-      // drawer is off-screen by default (translateX(-100%)); paint at left=0
-      paintBox(sk, fixed, drawer, 'sk-pill');
-    }
+    // mobile: only the hamburger button is visible; the drawer is hidden
     const toggle = document.querySelector('.nav-toggle');
     if (toggle) paintBox(sk, fixed, toggle, 'sk');
   }
