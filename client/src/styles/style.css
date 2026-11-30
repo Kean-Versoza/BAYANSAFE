@@ -2223,3 +2223,8 @@ html.snap-scroll {
 @media (max-width: 768px) {
     .register-back-mobile { display: none !important; }
 }
+
+@media (max-width: 768px) {
+    .lb-table-desktop { display: none !important; }
+    .lb-cards-mobile { display: block !important; }
+}

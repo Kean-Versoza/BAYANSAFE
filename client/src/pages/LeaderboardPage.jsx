@@ -190,7 +190,7 @@ export default function LeaderboardPage() {
             <p className="about-lead">No scores yet. Be the first!</p>
           ) : (
             <>
-              <div style={{ overflowX: 'auto' }}>
+              <div className="lb-table-desktop" style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '1rem', tableLayout: 'fixed' }}>
                   <thead>
                     <tr>
@@ -227,6 +227,18 @@ export default function LeaderboardPage() {
                   </tbody>
                 </table>
               </div>
+
+            <div className="lb-cards-mobile" style={{ display: 'none' }}>
+              {pageScores.map((s, i) => (
+                <div key={i} style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '0.75rem', marginBottom: '0.75rem' }}>
+                  <div style={{ fontWeight: 'bold' }}>{s.username}</div>
+                  <div>Chapter: {chapterNumber(s.chapter)}</div>
+                  <div>Level: {levelNumber(s.level)}</div>
+                  <div>Best Time: {formatTime(s.best_time)}</div>
+                  <div>Points: {s.score}</div>
+                </div>
+              ))}
+            </div>
 
               {totalPages > 1 && (
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginTop: '1rem', flexWrap: 'wrap' }}>
