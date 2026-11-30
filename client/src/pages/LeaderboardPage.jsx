@@ -166,13 +166,14 @@ export default function LeaderboardPage() {
               style={{ width: '100%', padding: '0.3rem 0.5rem' }}
             />
 
-            <div style={{ display: 'flex', gap: '0.4rem' }}>
+            <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+              <span style={{ whiteSpace: 'nowrap' }}>Sort by :</span>
               <select value={sortKey} onChange={(e) => { setSortKey(e.target.value); setSortDir('desc'); }} style={{ padding: '0.3rem 0.5rem', flex: 1 }}>
-                <option value="player">Sort: Player</option>
-                <option value="chapter">Sort: Chapter</option>
-                <option value="level">Sort: Level</option>
-                <option value="time">Sort: Best Time</option>
-                <option value="points">Sort: Points</option>
+                <option value="player">Player</option>
+                <option value="chapter">Chapter</option>
+                <option value="level">Level</option>
+                <option value="time">Best Time</option>
+                <option value="points">Points</option>
               </select>
               <button
                 type="button"
@@ -181,14 +182,14 @@ export default function LeaderboardPage() {
               >
                 {sortDir === 'asc' ? 'Asc' : 'Desc'}
               </button>
+              <button
+                type="button"
+                onClick={() => { setQuery(''); setSearchColumn('all'); setSortKey('points'); setSortDir('desc'); setPage(0); }}
+                style={{ padding: '0.3rem 0.6rem' }}
+              >
+                Clear
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => { setQuery(''); setSearchColumn('all'); }}
-              style={{ padding: '0.3rem 0.6rem', alignSelf: 'flex-start' }}
-            >
-              Clear
-            </button>
           </div>
 
           {loading ? (
