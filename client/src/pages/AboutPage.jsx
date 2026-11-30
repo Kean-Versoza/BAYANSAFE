@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import NavPill from '../components/NavPill';
 import SiteFooter from '../components/SiteFooter';
 import { useSiteConfig } from '../hooks/useSiteConfig';
+import usePageSnap from '../hooks/usePageSnap';
 import { MIN_SHOW, buildSkeleton } from '../lib/skeleton';
 
 // Desktop layout: the original order.
@@ -37,6 +38,7 @@ const TEAM_MOBILE = [
 
 export default function AboutPage() {
   const config = useSiteConfig();
+  usePageSnap();
   const skeletonRef = useRef(null);
 
   useEffect(() => {

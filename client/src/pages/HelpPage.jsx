@@ -5,6 +5,7 @@ import NavPill from '../components/NavPill';
 import SiteFooter from '../components/SiteFooter';
 import ContactForm from '../components/ContactForm';
 import { useSiteConfig } from '../hooks/useSiteConfig';
+import usePageSnap from '../hooks/usePageSnap';
 import { LEAVE_DELAY, MIN_SHOW, NAV_LOADER_MS, SHOW_LOADER_ON_NAV, buildSkeleton } from '../lib/skeleton';
 
 /**
@@ -16,6 +17,7 @@ import { LEAVE_DELAY, MIN_SHOW, NAV_LOADER_MS, SHOW_LOADER_ON_NAV, buildSkeleton
  */
 export default function HelpPage() {
   const config = useSiteConfig();
+  usePageSnap();
   const location = useLocation();
   const navigate = useNavigate();
   const source =

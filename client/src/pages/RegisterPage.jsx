@@ -5,6 +5,7 @@ import NavPill from '../components/NavPill';
 import RegistrationSection from '../sections/RegistrationSection';
 import SiteFooter from '../components/SiteFooter';
 import { useSiteConfig } from '../hooks/useSiteConfig';
+import usePageSnap from '../hooks/usePageSnap';
 import { MIN_SHOW, buildSkeleton } from '../lib/skeleton';
 
 /**
@@ -16,6 +17,7 @@ import { MIN_SHOW, buildSkeleton } from '../lib/skeleton';
  */
 export default function RegisterPage() {
   const config = useSiteConfig();
+  usePageSnap();
   const skeletonRef = useRef(null);
 
   useEffect(() => {

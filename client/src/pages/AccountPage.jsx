@@ -7,6 +7,7 @@ import AccountSignIn from '../components/AccountSignIn';
 import AccountDetails from '../components/AccountDetails';
 import { useAccount } from '../hooks/useAccount';
 import { useSiteConfig } from '../hooks/useSiteConfig';
+import usePageSnap from '../hooks/usePageSnap';
 import {
   LEAVE_DELAY,
   MIN_SHOW,
@@ -23,6 +24,7 @@ import {
  */
 export default function AccountPage() {
   const config = useSiteConfig();
+  usePageSnap();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const skeletonRef = useRef(null);

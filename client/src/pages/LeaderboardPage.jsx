@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import NavPill from '../components/NavPill';
 import SiteFooter from '../components/SiteFooter';
 import { useSiteConfig } from '../hooks/useSiteConfig';
+import usePageSnap from '../hooks/usePageSnap';
 import { MIN_SHOW, buildSkeleton } from '../lib/skeleton';
 
 function chapterNumber(chapter) {
@@ -37,6 +38,7 @@ function formatTime(seconds) {
 export default function LeaderboardPage() {
   const config = useSiteConfig();
   const skeletonRef = useRef(null);
+  usePageSnap();
   const PAGE_SIZE = (typeof window !== 'undefined' && window.innerWidth <= 768) ? 5 : 10;
   const [allScores, setAllScores] = useState([]);
   const [loading, setLoading] = useState(true);
