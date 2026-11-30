@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import NavPill from '../components/NavPill';
 import SiteFooter from '../components/SiteFooter';
 import { useSiteConfig } from '../hooks/useSiteConfig';
+import { MIN_SHOW, buildSkeleton } from '../lib/skeleton';
 
 // Desktop layout: the original order.
 const TEAM_DESKTOP = [
@@ -36,6 +37,7 @@ const TEAM_MOBILE = [
 
 export default function AboutPage() {
   const config = useSiteConfig();
+  const skeletonRef = useRef(null);
 
   useEffect(() => {
     document.title = 'About Us | BayanSafe';
@@ -44,8 +46,27 @@ export default function AboutPage() {
     };
   }, []);
 
+  const showSkeleton = useCallback(() => {
+    const skeleton = skeletonRef.current;
+    if (!skeleton) return;
+    buildSkeleton(skeleton, 'about');
+    skeleton.classList.add('is-active');
+  }, []);
+
+  const hideSkeleton = useCallback(() => {
+    skeletonRef.current?.classList.remove('is-active');
+  }, []);
+
+  useEffect(() => {
+    if (!skeletonRef.current) return undefined;
+    showSkeleton();
+    const timer = window.setTimeout(hideSkeleton, MIN_SHOW);
+    return () => window.clearTimeout(timer);
+  }, [showSkeleton, hideSkeleton]);
+
   return (
     <>
+      <div id="pageSkeleton" ref={skeletonRef} className="page-skeleton" aria-hidden="true" />
       <NavPill items={config.nav} active="about" />
 
       <nav className="nav-pill nav-pill--single">
