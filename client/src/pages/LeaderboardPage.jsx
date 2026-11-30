@@ -165,23 +165,7 @@ export default function LeaderboardPage() {
               placeholder="Search..."
               style={{ width: '100%', padding: '0.3rem 0.5rem' }}
             />
-            <div style={{ display: 'flex', gap: '0.4rem' }}>
-              <select value={searchColumn} onChange={(e) => setSearchColumn(e.target.value)} style={{ padding: '0.3rem 0.5rem', flex: 1 }}>
-                <option value="all">All</option>
-                <option value="player">Player</option>
-                <option value="chapter">Chapter</option>
-                <option value="level">Level</option>
-                <option value="time">Best Time</option>
-                <option value="points">Points</option>
-              </select>
-              <button
-                type="button"
-                onClick={() => { setQuery(''); setSearchColumn('all'); }}
-                style={{ padding: '0.3rem 0.6rem' }}
-              >
-                Clear
-              </button>
-            </div>
+
             <div style={{ display: 'flex', gap: '0.4rem' }}>
               <select value={sortKey} onChange={(e) => { setSortKey(e.target.value); setSortDir('desc'); }} style={{ padding: '0.3rem 0.5rem', flex: 1 }}>
                 <option value="player">Sort: Player</option>
