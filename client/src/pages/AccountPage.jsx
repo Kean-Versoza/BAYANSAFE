@@ -24,7 +24,6 @@ import {
  */
 export default function AccountPage() {
   const config = useSiteConfig();
-  usePageSnap();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const skeletonRef = useRef(null);
@@ -40,6 +39,9 @@ export default function AccountPage() {
     saveCard,
     removeAccount,
   } = useAccount();
+  // One-page snapping is only for the signed-out view. Once a player is
+  // signed in the page holds a long dashboard, so it scrolls freely.
+  usePageSnap(!user);
 
   useEffect(() => {
     document.title = 'My Account | BayanSafe';

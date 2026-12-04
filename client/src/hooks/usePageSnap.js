@@ -76,8 +76,10 @@ function detectDevice(event, previous) {
  * bottom for the footer. When all sections fit - the common case - there is
  * exactly one stop per screen.
  */
-export default function usePageSnap() {
+export default function usePageSnap(enabled = true) {
   useEffect(() => {
+    if (!enabled) return undefined;
+
     const root = document.documentElement;
     root.classList.add('snap-scroll');
 
@@ -358,5 +360,5 @@ export default function usePageSnap() {
       window.removeEventListener('touchcancel', onTouchCancel);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, []);
+  }, [enabled]);
 }
