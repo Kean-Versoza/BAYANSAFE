@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { useRfidReader } from '../hooks/useRfidReader';
 
@@ -8,6 +8,16 @@ const STATUS_TEXT = {
   connecting: 'CONNECTING...',
   connected: 'READER CONNECTED',
   error: 'PROBLEM',
+};
+
+/* The CSS names the green and amber badges differently from the states of
+   the hook, so they are mapped here. */
+const STATUS_CLASS = {
+  idle: 'idle',
+  listening: 'ready',
+  connecting: 'connecting',
+  connected: 'success',
+  error: 'error',
 };
 
 /**
@@ -32,10 +42,19 @@ export default function RfidField({
   const { uid, scans, status, message, canSerial, connected, connectSerial, disconnect, clear } =
     useRfidReader({ enabled, onScan });
 
+  // The parent may hand in a new function on every render (a form usually
+  // does). Keeping the latest one in a ref means a card is still passed up
+  // exactly once per scan instead of on every render, which would wipe the
+  // "card saved" message the account page just showed.
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
   // A card that was read goes straight into the form
   useEffect(() => {
-    if (uid) onChange(uid);
-  }, [uid, scans, onChange]);
+    if (uid) onChangeRef.current(uid);
+  }, [uid, scans]);
 
   const onKeyDown = (event) => {
     // The Enter key of a reader should not send the form
@@ -59,7 +78,9 @@ export default function RfidField({
           RFID CARD / ID
           {optional && <span className="rfid-optional">OPTIONAL</span>}
         </span>
-        <span className={`rfid-status rfid-status--${status}`}>{STATUS_TEXT[status] ?? ''}</span>
+        <span className={`rfid-status rfid-status--${STATUS_CLASS[status] ?? 'idle'}`}>
+          {STATUS_TEXT[status] ?? ''}
+        </span>
       </div>
 
       <div className="rfid-row">

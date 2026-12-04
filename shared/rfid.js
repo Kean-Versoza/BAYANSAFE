@@ -50,13 +50,24 @@ export function normalizeCardNumber(value) {
 /**
  * Pulls the card number out of a line the reader sent.
  *
- * Readers say different things: "5A2B3C4D", "+5A2B3C4D", "Card ID: 5A2B3C4D".
- * The card number is the last group of four or more hex characters in the
- * line.
+ * Readers say different things: "5A2B3C4D", "+5A2B3C4D", "Card ID: 5A2B3C4D",
+ * or "Card detected: 5A2B3C4D". A labelled line is preferred, because the
+ * ESP32 also prints boot logs, joystick lines and HTTP results on the same
+ * serial port, and those must never be mistaken for a card.
  */
 export function extractCardNumber(line) {
   if (typeof line !== 'string') return '';
-  const matches = line.toUpperCase().match(/[0-9A-F]{4,}/g);
-  if (!matches || !matches.length) return '';
-  return normalizeCardNumber(matches[matches.length - 1]);
+
+  const text = line.trim();
+  if (!text) return '';
+
+  // "Card detected: 5A2B3C4D", "Card ID=5A2B3C4D", "UID: 5A2B3C4D"
+  const labelled = text.match(/\b(?:card|uid|tag|badge)\b.*?([0-9A-F]{4,})\s*$/i);
+  if (labelled) return normalizeCardNumber(labelled[1]);
+
+  // A reader that prints nothing but the number (possibly with a + in front)
+  const bare = text.match(/^[+\s]*([0-9A-F]{4,})[+\s]*$/i);
+  if (bare) return normalizeCardNumber(bare[1]);
+
+  return '';
 }

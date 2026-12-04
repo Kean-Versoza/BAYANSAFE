@@ -14,10 +14,12 @@ time -- a serial port can only be opened by one program.
 """
 from __future__ import annotations
 
+import json
 import os
 import queue
 import threading
 import time
+import urllib.request
 
 import pygame
 
@@ -33,6 +35,15 @@ except Exception:  # pragma: no cover - optional dependency
 
 ENV_PORT = "BAYANSAFE_ESP32_PORT"
 ENV_BAUD = "BAYANSAFE_ESP32_BAUD"
+
+# The game already reads the card from the serial port. The website listens on
+# the same server, so a tap is also posted there. That way a card can be linked
+# on the registration/account page even when the ESP32 cannot join Wi-Fi (for
+# example on a 5 GHz-only network). Set BAYANSAFE_RFID_FORWARD=0 to turn it off.
+ENV_SERVER_URL = "BAYANSAFE_SERVER_URL"
+ENV_BRIDGE_TOKEN = "RFID_BRIDGE_TOKEN"
+ENV_RFID_FORWARD = "BAYANSAFE_RFID_FORWARD"
+DEFAULT_SERVER_URL = "https://bayansafe.vercel.app"
 
 # Keep in sync with PygameController.BUTTON_ACTIONS.
 BUTTON_KEYS = (
@@ -84,6 +95,39 @@ def get_pending_cards():
     return cards
 
 
+def _forward_card_to_website(uid: str):
+    """Tell the website about a card read by the game over USB serial.
+
+    The ESP32 can also post a scan itself when it is on Wi-Fi. This path is
+    the fallback for a board that is plugged into the PC but cannot reach the
+    network. It runs in a background thread so a slow server never stops the
+    game's serial reader.
+    """
+    if os.environ.get(ENV_RFID_FORWARD, "1").strip().lower() in (
+        "0", "false", "no", "off",
+    ):
+        return
+
+    base = (os.environ.get(ENV_SERVER_URL) or DEFAULT_SERVER_URL).strip().rstrip("/")
+    if not base:
+        return
+
+    payload = json.dumps({"uid": uid}).encode("utf-8")
+    headers = {"Content-Type": "application/json"}
+    token = os.environ.get(ENV_BRIDGE_TOKEN, "").strip()
+    if token:
+        headers["x-bridge-token"] = token
+
+    request = urllib.request.Request(
+        f"{base}/api/rfid/scan", data=payload, headers=headers, method="POST"
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=3) as response:
+            response.read(200)
+    except Exception as exc:  # pragma: no cover - depends on the network
+        print(f"[esp32] could not send card to website: {exc}", flush=True)
+
+
 def _note_card(uid: str):
     """Queue a card unless it is the same tap repeated a moment ago."""
     global _LAST_CARD
@@ -97,6 +141,12 @@ def _note_card(uid: str):
     _LAST_CARD = (uid, now)
     print(f"[esp32] card detected: {uid}", flush=True)
     _CARD_QUEUE.put(uid)
+    threading.Thread(
+        target=_forward_card_to_website,
+        args=(uid,),
+        name="esp32-card-forward",
+        daemon=True,
+    ).start()
 
 
 def list_ports():
@@ -106,13 +156,35 @@ def list_ports():
 
 
 def detect_port():
-    """Best-effort guess of the ESP32 port; returns '' when unsure."""
-    hints = ("esp32", "cp210", "ch340", "silicon labs", "usb-serial")
-    for info in list_ports():
+    """Best-effort guess of the ESP32 port; returns '' when unsure.
+
+    Matching is deliberately forgiving: the controller can show up as an
+    ESP32, a CP210x/CH340 USB-serial bridge, or a generic USB serial device.
+    If there is only one serial port on the machine we use it even when its
+    description is unfamiliar, which covers clone boards.
+    """
+    hints = (
+        "esp32", "cp210", "ch340", "ch34", "silicon labs", "usb-serial",
+        "usb serial", "uart", "wch",
+    )
+    ports = list_ports()
+    for info in ports:
         text = f"{info.device} {info.description} {getattr(info, 'manufacturer', '')}"
         if any(h in text.lower() for h in hints):
             return info.device
+    if len(ports) == 1:
+        return ports[0].device
     return ""
+
+
+def describe_ports():
+    """Human-readable list of serial ports, for startup diagnostics."""
+    ports = list_ports()
+    if not ports:
+        return "(no serial ports found)"
+    return ", ".join(
+        f"{info.device} ({info.description})" for info in ports
+    )
 
 
 class Esp32SerialController:
@@ -126,10 +198,13 @@ class Esp32SerialController:
     baud:
         Serial speed (default 115200, matching the sketch).
     deadzone:
-        Fraction of the stick ignored around centre (default 0.28).
+        Fraction of the stick ignored around centre (default 0.10). The
+        firmware already removes its own deadzone and sends -100..100, so
+        this only filters jitter; a large value here would make the stick
+        feel dead over much of its travel.
     """
 
-    def __init__(self, port=None, baud=None, deadzone=0.28,
+    def __init__(self, port=None, baud=None, deadzone=0.10,
                  repeat_delay=0.36, repeat_rate=0.16):
         if port is None:
             port = os.environ.get(ENV_PORT, "").strip() or detect_port()
@@ -145,7 +220,11 @@ class Esp32SerialController:
         self.repeat_delay = float(repeat_delay)
         self.repeat_rate = float(repeat_rate)
 
-        self.enabled = bool(self.port) and SERIAL_AVAILABLE
+        # ``enabled`` only means the serial backend is available. The port is
+        # (re)discovered by the worker so a controller plugged in after the
+        # game starts is still picked up.
+        self.enabled = SERIAL_AVAILABLE
+        self.connected = False
         self._stop = threading.Event()
         self._thread = None
         self._state_lock = threading.Lock()
@@ -159,14 +238,23 @@ class Esp32SerialController:
         self.last_error = ""
         self._last_error_log = 0.0
 
-        if self.enabled:
-            self._thread = threading.Thread(
-                target=self._read_loop, name="esp32-serial", daemon=True
-            )
-            self._thread.start()
-            print(f"[esp32] reading joystick from {self.port} @ {self.baud}")
-        elif self.port and not SERIAL_AVAILABLE:
+        if not SERIAL_AVAILABLE:
             print("[esp32] pyserial is not installed; controller disabled.", flush=True)
+            return
+
+        self._thread = threading.Thread(
+            target=self._read_loop, name="esp32-serial", daemon=True
+        )
+        self._thread.start()
+        if self.port:
+            print(f"[esp32] reading joystick from {self.port} @ {self.baud}", flush=True)
+        else:
+            print(
+                f"[esp32] no controller port yet (available: {describe_ports()}); "
+                "waiting for one to be plugged in.",
+                flush=True,
+            )
+
 
     # ------------------------------------------------------------------
     # Serial worker
@@ -179,15 +267,46 @@ class Esp32SerialController:
             self._last_error_log = now
 
     def _read_loop(self):
+        debug = os.environ.get("BAYANSAFE_ESP32_DEBUG", "").strip().lower() in (
+            "1", "true", "yes", "on"
+        )
+        explicit_port = bool(os.environ.get(ENV_PORT, "").strip())
+
         while not self._stop.is_set():
+            # Re-detect on every attempt so hot-plugging works and a new COM
+            # number is picked up after the board re-enumerates.
+            port = self.port if explicit_port else (detect_port() or self.port)
+            if not port:
+                self._stop.wait(1.5)
+                continue
+            if port != self.port:
+                self.port = port
+                print(f"[esp32] controller found on {port}", flush=True)
+
             try:
-                handle = serial.Serial(self.port, self.baud, timeout=1)
+                handle = serial.Serial(port, self.baud, timeout=0.5)
             except Exception as exc:
-                self._log_error_once(f"could not open {self.port}: {exc}")
-                self._stop.wait(2.0)
+                self._log_error_once(f"could not open {port}: {exc}")
+                self.connected = False
+                self._stop.wait(1.5)
                 continue
 
-            self._log_error_once("connected")
+            # Opening a CH340/CP210x board toggles DTR/RTS, which on many
+            # ESP32 boards pulses EN/IO0 and can leave the board in download
+            # mode. Releasing both lines lets the sketch keep running.
+            try:
+                handle.dtr = False
+                handle.rts = False
+            except Exception:
+                pass
+            try:
+                handle.reset_input_buffer()
+            except Exception:
+                pass
+
+            self.connected = True
+            self.last_error = ""
+            print(f"[esp32] connected to {port} @ {self.baud}", flush=True)
             try:
                 while not self._stop.is_set():
                     try:
@@ -201,28 +320,41 @@ class Esp32SerialController:
                         line = raw.decode("utf-8", errors="replace").strip()
                     except Exception:
                         continue
-                    if line.startswith("JOY,"):
-                        self._parse(line)
-                    elif line.startswith("Card detected:"):
+                    if not line:
+                        continue
+                    if debug:
+                        print(f"[esp32] raw: {line}", flush=True)
+                    upper = line.upper()
+                    joy_at = upper.find("JOY,")
+                    if joy_at >= 0:
+                        self._parse(line[joy_at:])
+                    elif upper.startswith("CARD DETECTED:"):
                         _note_card(line.split(":", 1)[1])
             finally:
+                self.connected = False
                 try:
                     handle.close()
                 except Exception:
                     pass
+                self._reset_state()
                 _set_serial_analog(0.0, 0.0)
                 if not self._stop.is_set():
                     self._log_error_once("disconnected; retrying...")
-                    self._stop.wait(2.0)
+                    self._stop.wait(1.5)
+
+    def _reset_state(self):
+        with self._state_lock:
+            self.buttons = [False] * 4
+            self.axis = {key: False for key in AXIS_KEYS}
 
     def _parse(self, line: str):
-        parts = line.split(",")
+        parts = [part.strip() for part in line.split(",")]
         if len(parts) < 7:
             return
         try:
-            x = int(parts[1])
-            y = int(parts[2])
-            buttons = [1 if int(v) != 0 else 0 for v in parts[3:7]]
+            x = float(parts[1])
+            y = float(parts[2])
+            buttons = [1 if float(v) != 0 else 0 for v in parts[3:7]]
         except (ValueError, IndexError):
             return
 
@@ -233,16 +365,16 @@ class Esp32SerialController:
             # Normalise -100..100 -> -1..1 and apply deadzone.
             fx = x / 100.0
             fy = y / 100.0
-            if abs(fx) <= self.deadzone:
+            if abs(fx) < self.deadzone:
                 fx = 0.0
-            if abs(fy) <= self.deadzone:
+            if abs(fy) < self.deadzone:
                 fy = 0.0
             _set_serial_analog(fx, fy)
 
-            self.axis[pygame.K_LEFT] = fx < -self.deadzone
-            self.axis[pygame.K_RIGHT] = fx > self.deadzone
-            self.axis[pygame.K_UP] = fy < -self.deadzone
-            self.axis[pygame.K_DOWN] = fy > self.deadzone
+            self.axis[pygame.K_LEFT] = fx < 0
+            self.axis[pygame.K_RIGHT] = fx > 0
+            self.axis[pygame.K_UP] = fy < 0
+            self.axis[pygame.K_DOWN] = fy > 0
 
     # ------------------------------------------------------------------
     # Event generation (same contract as PygameController)

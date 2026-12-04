@@ -29,7 +29,7 @@ Both at once::
 Environment variables (or a .env next to this file) are honoured:
 
     DATABASE_URL   postgresql://bayansafe:bayansafe@localhost:5432/bayansafe
-    SERVER_URL     http://localhost:3000
+    SERVER_URL     http://localhost:3001
     RFID_BRIDGE_TOKEN   shared secret, must match server/.env
     LOG_FILE       path to the CSV log
 """
@@ -138,7 +138,7 @@ def env(name, default=""):
 
 
 DATABASE_URL = env("DATABASE_URL", "postgresql://bayansafe:bayansafe@localhost:5432/bayansafe")
-SERVER_URL = env("SERVER_URL", "http://localhost:3000")
+SERVER_URL = env("SERVER_URL", "http://localhost:3001")
 BRIDGE_TOKEN = env("RFID_BRIDGE_TOKEN", "")
 DEFAULT_LOG = env("LOG_FILE", str(HERE / "rfid_log.csv"))
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import AccountBanner from './AccountBanner';
 import PasswordChecklist from './PasswordChecklist';
@@ -22,6 +22,7 @@ export default function AccountDetails({ user, onSaveDetails, onSavePassword, on
   const [cardMessage, setCardMessage] = useState(null);
   const [cardBusy, setCardBusy] = useState(false);
   const [cardTaken, setCardTaken] = useState(false);
+  const cardSavingRef = useRef(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -58,27 +59,40 @@ export default function AccountDetails({ user, onSaveDetails, onSavePassword, on
   };
 
   /* ---- the card ---- */
+  const changeCard = (next) => {
+    setCard(next);
+    setCardMessage(null);
+    setCardTaken(false);
+  };
+
   const saveCard = async (number) => {
     const wanted = number.trim();
-    if (!wanted || wanted === (user.card ?? '')) return;
+    if (!wanted || wanted === (user.card ?? '') || cardSavingRef.current) return;
 
+    cardSavingRef.current = true;
     setCardMessage(null);
     setCardTaken(false);
     setCardBusy(true);
 
     try {
       const data = await onSaveCard(wanted);
+      setCard(data.user.card ?? '');
       setCardMessage({ type: 'ok', text: data.message });
     } catch (err) {
       setCardTaken(err.status === 409);
       setCardMessage({ type: 'error', text: err.message });
     } finally {
+      cardSavingRef.current = false;
       setCardBusy(false);
     }
   };
 
   const takeCardAway = async () => {
+    if (cardSavingRef.current) return;
+
+    cardSavingRef.current = true;
     setCardMessage(null);
+    setCardTaken(false);
     setCardBusy(true);
 
     try {
@@ -88,6 +102,7 @@ export default function AccountDetails({ user, onSaveDetails, onSavePassword, on
     } catch (err) {
       setCardMessage({ type: 'error', text: err.message });
     } finally {
+      cardSavingRef.current = false;
       setCardBusy(false);
     }
   };
@@ -210,7 +225,7 @@ export default function AccountDetails({ user, onSaveDetails, onSavePassword, on
 
         <RfidField
           value={card}
-          onChange={setCard}
+          onChange={changeCard}
           onScan={saveCard}
           taken={cardTaken}
           enabled
@@ -219,7 +234,12 @@ export default function AccountDetails({ user, onSaveDetails, onSavePassword, on
         />
 
         <div className="account-actions">
-          <button type="button" className="btn-submit" onClick={() => saveCard(card)} disabled={cardBusy}>
+          <button
+            type="button"
+            className="btn-submit"
+            onClick={() => saveCard(card)}
+            disabled={cardBusy || !card.trim() || card.trim() === (user.card ?? '')}
+          >
             {cardBusy ? 'SAVING...' : 'SAVE CARD'}
           </button>
           {user.card && (

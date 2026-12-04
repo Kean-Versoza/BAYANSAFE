@@ -64,8 +64,10 @@
   during startup, or send 'R' over the serial monitor.
 
   PC side: set BAYANSAFE_ESP32_PORT=COM3 (your port) and run the game. The
-  built-in serial reader feeds the stick/buttons into pygame. Do not run
-  esp32_rfid_handler.py on the same COM port at the same time.
+  built-in serial reader feeds the stick/buttons into pygame. It also posts
+  each card to the BayanSafe server, so the website can link a card even when
+  the board cannot join Wi-Fi. Do not run esp32_rfid_handler.py on the same
+  COM port at the same time.
 */
 
 #include <WiFi.h>
@@ -76,7 +78,9 @@
 
 // ---------------- CONFIGURATION ----------------
 // Defaults used the first time (and as fallback if the portal is skipped).
-const char* DEFAULT_SERVER_URL = "http://192.168.100.5:3000";
+// Point this at the computer that runs the BayanSafe server (npm run dev
+// listens on port 3001). The captive portal can override it at any time.
+const char* DEFAULT_SERVER_URL = "http://192.168.254.138:3001";
 const char* DEFAULT_BRIDGE_TOKEN = "";
 
 // AP shown during setup

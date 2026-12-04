@@ -5,6 +5,7 @@ import siteConfig from './siteConfig.js';
 import registerRoutes from './routes/register.js';
 import scoreRoutes from './routes/scores.js';
 import accountRoutes from './routes/account.js';
+import rfidRoutes from './routes/rfid.js';
 import googleAuthRoutes from './routes/googleAuth.js';
 import clientLoginRoutes from './routes/clientLogin.js';
 import adminRoutes from './routes/admin.js';
@@ -60,6 +61,9 @@ export function createApiApp() {
 
   // Accounts: sign in, the account page, the RFID card, the password
   app.use('/api/account', accountRoutes);
+
+  // The ESP32 RFID bridge: the reader posts a card, the browser listens
+  app.use('/api/rfid', rfidRoutes);
 
   // "Continue with Google" for the registration form and the sign in card
   app.use('/api/auth', googleAuthRoutes);
