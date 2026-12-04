@@ -1,24 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { normalizeCardNumber, extractCardNumber } from '@shared/rfid.js';
+import { normalizeCardNumber } from '@shared/rfid.js';
 
 /* ------------------------------------------------------------------
    The RFID reader
    ------------------------------------------------------------------
 
-   Two kinds of reader are supported, and both of them are common:
+   Three kinds of reader are supported:
 
-   1. A reader that works like a keyboard. It is plugged in with USB and the
-      computer sees a keyboard, so the reader simply types the card number
-      and presses Enter. This one needs nothing at all: it works in every
-      browser, on every computer.
+   1. THE WI-FI READER (the ESP32). The ESP32 posts each card to the server,
+      and the server pushes it to this page over /api/rfid/stream. This needs
+      nothing from the browser: no button, no COM port, no Chrome-only API.
+      It works as soon as the page is open, and it cannot clash with the game
+      or any other program that has the COM port.
 
-   2. A reader that shows up as a serial port (the little USB ones that say
-      "USB Serial" on the sticker). The browser has to be allowed to open
-      that port, which only Chrome and Edge can do. The "Connect a reader"
-      button asks the browser for it.
+   2. A reader that works like a keyboard. It types the card number and
+      presses Enter. Works in every browser.
 
-   When the reader is not there, the number can still be typed by hand.
+   3. A reader that shows up as a serial port. Only Chrome and Edge can open
+      it, and only ONE program can hold a COM port at a time. The "Connect a
+      reader" button asks the browser for it. Opening it automatically is OFF
+      by default (see autoSerial) because it would take the port away from the
+      desktop game that uses the ESP32 as its controller.
+
+   When no reader is there, the number can still be typed by hand.
    ------------------------------------------------------------------ */
 
 /* A reader types very fast. Anything slower than this is a person typing,
@@ -35,12 +40,23 @@ const SERIAL_IDLE_MS = 160;
    ignored for a moment so it is not linked or submitted again and again. */
 const CARD_REPEAT_MS = 1200;
 
+/* The ESP32 prints a lot more than cards on its serial line: "JOY,..." input
+   lines, "Joystick centre: X=2048", "POST http://...:3001/... -> 200", Wi-Fi
+   logs. Only these two shapes are real cards, everything else is ignored.
+     "Card detected: 04A1B2C3"
+     a line that is nothing but a card number (at least 8 characters) */
+const CARD_LINE_RE = /^card detected:\s*(.+)$/i;
+const BARE_CARD_RE = /^(?:0x)?[0-9a-f][0-9a-f :-]{7,}$/i;
+
 /**
  * Watches for a card being read.
  *
- * onScan is called with the card number every time a card is read.
+ * onScan      is called with the card number every time a card is read.
+ * autoSerial  when true, a serial reader the browser already knows is opened
+ *             automatically (and re-opened when plugged in). Leave it false
+ *             if the desktop game uses the same ESP32 on the same COM port.
  */
-export function useRfidReader({ enabled = true, onScan } = {}) {
+export function useRfidReader({ enabled = true, onScan, autoSerial = false } = {}) {
   const [uid, setUid] = useState('');
   const [source, setSource] = useState(null);
   const [message, setMessage] = useState('');
@@ -147,7 +163,7 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
   }, [enabled, report]);
 
   /* ------------------------------------------------------------------
-     The reader that posts the card to the server over Wi-Fi
+     The reader that posts the card to the server over Wi-Fi (the ESP32)
      ------------------------------------------------------------------ */
   useEffect(() => {
     if (!enabled) return undefined;
@@ -156,13 +172,14 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
     }
 
     // The Vite proxy and the API both serve this same-origin path.
-    const source = new EventSource('/api/rfid/stream');
+    const stream = new EventSource('/api/rfid/stream');
 
-    source.addEventListener('ready', () => {
+    stream.addEventListener('ready', () => {
       setStreamOn(true);
+      setMessage((current) => current || 'Ready. Tap your card on the reader.');
     });
 
-    source.addEventListener('scan', (event) => {
+    stream.addEventListener('scan', (event) => {
       let payload;
       try {
         payload = JSON.parse(event.data);
@@ -175,13 +192,13 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
       }
     });
 
-    source.onerror = () => {
+    stream.onerror = () => {
       // EventSource reconnects on its own; just say it is not ready yet.
       setStreamOn(false);
     };
 
     return () => {
-      source.close();
+      stream.close();
       setStreamOn(false);
     };
   }, [enabled, report]);
@@ -208,6 +225,7 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
       // readers that use 9600 can still type the number by hand.
       await port.open({ baudRate: 115200 });
     } catch (err) {
+      console.warn('[rfid] port.open failed:', err);
       openingRef.current = false;
       setConnecting(false);
 
@@ -217,8 +235,8 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
 
       if (automatic && busy) {
         // The desktop game or the Arduino serial monitor may own the port.
-        // The page can still receive scans that the game forwards.
-        setMessage('The reader is open in another program. The page is still listening for cards from the game.');
+        // The page can still receive scans that the ESP32 sends over Wi-Fi.
+        setMessage('The reader is open in another program. The page is still listening for cards over Wi-Fi.');
       } else if (automatic) {
         // A remembered port can be gone while its device is unplugged. That is
         // not a problem: the auto-connect loop tries again when it is back.
@@ -226,9 +244,7 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
       } else {
         setFailed(true);
         setMessage(
-          err?.name === 'NotFoundError'
-            ? 'No reader was chosen.'
-            : 'The reader could not be opened. Check that it is plugged in, and close any other program using it.',
+          'The reader could not be opened. Check that it is plugged in, and close any other program using it (the game, the Arduino Serial Monitor).',
         );
       }
       return false;
@@ -243,11 +259,15 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
     let stopped = false;
 
     /** Takes the card number out of one line the reader sent. */
-    const readLine = (line) => {
-      const card = extractCardNumber(line);
-      if (!card) return;
-      report(card, 'serial');
-      setMessage('Card read.');
+    const readLine = (raw) => {
+      const line = raw.trim();
+      if (!line) return;
+
+      const labelled = line.match(CARD_LINE_RE);
+      const candidate = labelled ? labelled[1] : BARE_CARD_RE.test(line) ? line : '';
+      if (!candidate) return; // Wi-Fi log, "JOY,..." line, etc.
+
+      if (report(candidate, 'serial')) setMessage('Card read.');
     };
 
     const readLoop = async () => {
@@ -318,22 +338,32 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
     try {
       port = await navigator.serial.requestPort();
     } catch (err) {
+      // Show the REAL reason instead of a generic message. It is also in the
+      // browser console (F12) as "[rfid] requestPort failed".
+      console.warn('[rfid] requestPort failed:', err);
       setConnecting(false);
       setFailed(true);
-      setMessage(
-        err?.name === 'NotFoundError'
-          ? 'No reader was chosen.'
-          : 'The reader could not be opened. Check that it is plugged in.',
-      );
+
+      if (err?.name === 'NotFoundError') {
+        setMessage('No reader was chosen.');
+      } else if (err?.name === 'SecurityError' || err?.name === 'NotAllowedError') {
+        setMessage(
+          `The browser blocked access to serial ports (${err.name}). Use Chrome or Edge on localhost or https, and check the permission icon next to the address bar.`,
+        );
+      } else {
+        setMessage(`The reader could not be opened (${err?.name || 'error'}: ${err?.message || 'unknown'}).`);
+      }
       return;
     }
 
     await openSerialPort(port);
   }, [openSerialPort]);
 
-  /* A reader that was allowed once is remembered by the browser. Open it
-     again as soon as the page appears or it is plugged back in, without
-     asking the player to press a button every time. */
+  /* A reader that was allowed once is remembered by the browser. When
+     autoSerial is on, open it again as soon as the page appears or it is
+     plugged back in, without asking the player to press a button.
+     The unplug listener always runs so a reader connected by the button is
+     cleaned up properly. */
   useEffect(() => {
     if (!enabled) return undefined;
     if (typeof navigator === 'undefined' || !('serial' in navigator)) return undefined;
@@ -347,6 +377,7 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
     };
 
     const autoConnect = async () => {
+      if (!autoSerial) return;
       if (cancelled || activePortRef.current || openingRef.current) return;
 
       let ports = [];
@@ -374,6 +405,7 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
     autoConnect();
 
     const onConnect = (event) => {
+      if (!autoSerial) return;
       if (event?.target) {
         openSerialPort(event.target, { automatic: true });
       } else {
@@ -409,7 +441,7 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
       window.removeEventListener('focus', autoConnect);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [enabled, openSerialPort]);
+  }, [enabled, autoSerial, openSerialPort]);
 
   /** Lets go of the reader. */
   const disconnect = useCallback(() => {
@@ -429,16 +461,18 @@ export function useRfidReader({ enabled = true, onScan } = {}) {
   // Let go of the reader when the form goes away
   useEffect(() => () => releaseRef.current?.(), []);
 
-  // What the little sign next to the field says
-  const status = failed
-    ? 'error'
-    : connecting
-      ? 'connecting'
-      : serialOn
-        ? 'connected'
-        : enabled
-          ? 'listening'
-          : 'idle';
+  // What the little sign next to the field says. A failed serial attempt is
+  // not a "problem" while the Wi-Fi stream is working.
+  const status =
+    failed && !streamOn
+      ? 'error'
+      : connecting
+        ? 'connecting'
+        : serialOn
+          ? 'connected'
+          : enabled
+            ? 'listening'
+            : 'idle';
 
   return {
     uid,
