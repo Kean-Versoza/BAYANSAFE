@@ -349,14 +349,15 @@
     cursor: wait;
 }
 
-/* The card is already on the account: the button is a quiet "saved" marker. */
+/* The card is already on the account: the button keeps the site yellow so it
+   matches the other action buttons, but it stays disabled as a "saved" marker. */
 .account-card .btn-submit.is-saved,
 .account-card .btn-submit.is-saved:hover,
 .account-card .btn-submit.is-saved:active {
-    background: #d6d6c8;
-    color: #4a463c;
-    border-color: #8a8778;
-    box-shadow: 0 5px 0 #8a8778;
+    background: #ffe14d;
+    color: #000;
+    border-color: #1a0500;
+    box-shadow: 0 5px 0 #1a0500;
     opacity: 1;
     cursor: not-allowed;
     transform: none;
