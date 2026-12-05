@@ -243,7 +243,7 @@ export default function AccountDetails({ user, onSaveDetails, onSavePassword, on
             {cardBusy ? 'SAVING...' : 'SAVE CARD'}
           </button>
           {user.card && (
-            <button type="button" className="account-link" onClick={takeCardAway} disabled={cardBusy}>
+            <button type="button" className="btn-danger" onClick={takeCardAway} disabled={cardBusy}>
               Take the card away
             </button>
           )}
