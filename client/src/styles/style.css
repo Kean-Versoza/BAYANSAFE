@@ -978,18 +978,30 @@
     /* The phone's NFC scan button: a real button, so it is easy to tap. */
     .rfid-link--nfc {
         padding: 0.4rem 0.75rem;
-        background: #1f6f43;
-        border: 1px solid #14512f;
+        background: #ffe14d;
+        border: 1px solid #1a0500;
         border-radius: 999px;
-        color: #f3f7e8;
+        color: #000;
         text-decoration: none;
         font-size: 0.72rem;
         letter-spacing: 0.02em;
     }
 
     .rfid-link--nfc:hover {
-        background: #175735;
-        color: #fff;
+        background: #fff266;
+        color: #000;
+    }
+
+    /* While the phone is listening, the button stops the scan and is red. */
+    .rfid-link--nfc-stop {
+        background: #ff4d4d;
+        border-color: #8a1c1c;
+        color: #000;
+    }
+
+    .rfid-link--nfc-stop:hover {
+        background: #ff6b6b;
+        color: #000;
     }
 
     .rfid-field.is-taken {
@@ -2026,18 +2038,30 @@ html.snap-scroll {
     /* The phone's NFC scan button: a real button, so it is easy to tap. */
     .rfid-link--nfc {
         padding: 0.4rem 0.75rem;
-        background: #1f6f43;
-        border: 1px solid #14512f;
+        background: #ffe14d;
+        border: 1px solid #1a0500;
         border-radius: 999px;
-        color: #f3f7e8;
+        color: #000;
         text-decoration: none;
         font-size: 0.72rem;
         letter-spacing: 0.02em;
     }
 
     .rfid-link--nfc:hover {
-        background: #175735;
-        color: #fff;
+        background: #fff266;
+        color: #000;
+    }
+
+    /* While the phone is listening, the button stops the scan and is red. */
+    .rfid-link--nfc-stop {
+        background: #ff4d4d;
+        border-color: #8a1c1c;
+        color: #000;
+    }
+
+    .rfid-link--nfc-stop:hover {
+        background: #ff6b6b;
+        color: #000;
     }
 
     .rfid-field.is-taken {
@@ -2272,18 +2296,30 @@ html.snap-scroll {
 }
 
 /* The mobile .rfid-link rule gives links a white background. The NFC button
-   is a filled button, so keep its green background and white text readable
-   on top of that rule. */
+   is a filled button, so keep its yellow background and black text, and turn
+   it red while the phone is listening. */
 @media (max-width: 768px) {
     .rfid-link.rfid-link--nfc {
-        background: #1f6f43 !important;
-        border: 1px solid #14512f !important;
-        color: #ffffff !important;
+        background: #ffe14d !important;
+        border: 2px solid #1a0500 !important;
+        color: #000 !important;
     }
 
     .rfid-link.rfid-link--nfc:hover,
     .rfid-link.rfid-link--nfc:focus {
-        background: #175735 !important;
-        color: #ffffff !important;
+        background: #fff266 !important;
+        color: #000 !important;
+    }
+
+    .rfid-link.rfid-link--nfc-stop {
+        background: #ff4d4d !important;
+        border-color: #8a1c1c !important;
+        color: #000 !important;
+    }
+
+    .rfid-link.rfid-link--nfc-stop:hover,
+    .rfid-link.rfid-link--nfc-stop:focus {
+        background: #ff6b6b !important;
+        color: #000 !important;
     }
 }

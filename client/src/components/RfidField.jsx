@@ -136,7 +136,11 @@ export default function RfidField({
         )}
 
         {canNfc && enabled && (
-          <button type="button" className="rfid-link rfid-link--nfc" onClick={nfcOn ? stopNfc : startNfc}>
+          <button
+            type="button"
+            className={`rfid-link rfid-link--nfc${nfcOn ? ' rfid-link--nfc-stop' : ''}`}
+            onClick={nfcOn ? stopNfc : startNfc}
+          >
             {nfcOn ? 'Stop phone NFC' : 'Scan with phone NFC'}
           </button>
         )}
