@@ -71,6 +71,7 @@
 */
 
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <SPI.h>
 #include <MFRC522.h>
@@ -78,9 +79,10 @@
 
 // ---------------- CONFIGURATION ----------------
 // Defaults used the first time (and as fallback if the portal is skipped).
-// Point this at the computer that runs the BayanSafe server (npm run dev
-// listens on port 3001). The captive portal can override it at any time.
-const char* DEFAULT_SERVER_URL = "http://192.168.254.138:3001";
+// Point this at the BayanSafe site. The deployed site is reachable from any
+// Wi-Fi network; use http://<computer>:3001 only while developing locally.
+// The captive portal can override it at any time.
+const char* DEFAULT_SERVER_URL = "https://bayansafe.vercel.app";
 const char* DEFAULT_BRIDGE_TOKEN = "";
 
 // AP shown during setup
@@ -247,13 +249,15 @@ void connectWiFi() {
   }
 
   // Auto-connect; if it fails, start the captive portal.
-  wm.setConfigPortalTimeout(180); // 3 minutes to configure
+  wm.setConfigPortalTimeout(120); // 2 minutes to configure
   bool ok = wm.autoConnect(AP_NAME, AP_PASSWORD);
 
   if (!ok) {
-    Serial.println("Failed to connect / configure. Restarting...");
-    delay(3000);
-    ESP.restart();
+    // Do not restart in a loop: the reader can still be used over USB. The
+    // desktop game (or the browser) reads the card from the serial line and
+    // forwards it, so a missing Wi-Fi network must not stop the scanner.
+    Serial.println("Wi-Fi is not configured. Card scans will still be sent over USB serial.");
+    Serial.println("Hold the BOOT button while rebooting to open the setup network again.");
   }
 
   // Save whatever the user entered (or the defaults).
@@ -292,8 +296,21 @@ void postUid(const String& uid) {
   }
 
   HTTPClient http;
+  // A secure connection is needed for the deployed site (https). The card
+  // number is the only thing sent, so the certificate is not pinned here;
+  // set a CA certificate instead if you want the strongest check.
+  WiFiClient plainClient;
+  WiFiClientSecure secureClient;
+  secureClient.setInsecure();
+
   String url = String(serverUrl) + "/api/rfid/scan";
-  http.begin(url);
+  bool started = url.startsWith("https://")
+                     ? http.begin(secureClient, url)
+                     : http.begin(plainClient, url);
+  if (!started) {
+    Serial.println("Could not start the request.");
+    return;
+  }
   http.addHeader("Content-Type", "application/json");
   if (strlen(bridgeToken) > 0) {
     http.addHeader("x-bridge-token", bridgeToken);

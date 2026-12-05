@@ -204,6 +204,83 @@ export function useRfidReader({ enabled = true, onScan, autoSerial = false } = {
   }, [enabled, report]);
 
   /* ------------------------------------------------------------------
+     The same Wi-Fi reader, picked up by polling
+     ------------------------------------------------------------------ */
+
+  /* A long-lived stream only reaches the browsers held by the server process
+     that is running it. On the deployed site a scan posted by the reader may
+     be handled by a different process, and then the stream never sees it.
+     The scan is also written to the database, so a short poll catches those
+     cards as well. When both paths deliver the same card, report() ignores
+     the repeat. */
+  useEffect(() => {
+    if (!enabled) return undefined;
+    if (typeof window === 'undefined' || typeof window.fetch !== 'function') {
+      return undefined;
+    }
+
+    let stopped = false;
+    let timer = null;
+    // The last scan id that was handled. null means "not started yet": the
+    // first reply is used only as the starting point, so an old card is not
+    // linked to the account just because the page was opened.
+    let since = null;
+    let failures = 0;
+
+    const poll = async () => {
+      if (stopped) return;
+
+      try {
+        const url = since === null ? '/api/rfid/latest' : `/api/rfid/latest?since=${since}`;
+        const response = await fetch(url, {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        const scans = Array.isArray(data?.scans) ? data.scans : [];
+
+        if (since === null) {
+          // Remember where the table is now; do not replay older cards.
+          since = Number(data?.latestId) || 0;
+        } else {
+          for (const scan of scans) {
+            const id = Number(scan?.id) || 0;
+            if (id <= since) continue;
+            since = id;
+            if (report(scan?.uid ?? scan?.card ?? '', 'wifi')) {
+              setMessage('Card read.');
+            }
+          }
+          const latestId = Number(data?.latestId);
+          if (Number.isFinite(latestId) && latestId > since) since = latestId;
+        }
+
+        failures = 0;
+        setStreamOn(true);
+      } catch {
+        failures += 1;
+        if (failures >= 2) setStreamOn(false);
+      }
+
+      if (!stopped) {
+        // Poll quickly while it works; slow down when the server is down so
+        // a closed laptop does not keep hammering the API.
+        timer = setTimeout(poll, failures > 3 ? 6000 : 2000);
+      }
+    };
+
+    // A short delay lets the page settle before the first request.
+    timer = setTimeout(poll, 1200);
+
+    return () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [enabled, report]);
+
+  /* ------------------------------------------------------------------
      The reader that is plugged in as a serial port
      ------------------------------------------------------------------ */
 

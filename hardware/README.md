@@ -55,8 +55,10 @@ connects within a couple of seconds without a restart. Set
 
 The registration form and the account page can receive a card in two ways:
 
-- **ESP32 over Wi-Fi:** the board posts the UID to the Node server and the
-  browser listens on a Server-Sent Events stream.
+- **ESP32 over Wi-Fi:** the board posts the UID to the Node server. The page
+  listens on a Server-Sent Events stream *and* polls a small database table,
+  so the scan still arrives on the deployed site where each request may be
+  handled by a different server instance.
 - **USB fallback through the game:** the game already reads `COM3`. Every card
   it sees is also posted to the server, so the website works even when the
   board cannot join Wi-Fi.
@@ -74,7 +76,9 @@ set BAYANSAFE_SERVER_URL=http://localhost:3001
 py main.py
 ```
 
-Set `BAYANSAFE_RFID_FORWARD=0` to stop the game from forwarding cards.
+Leave `BAYANSAFE_SERVER_URL` unset to use the deployed site
+`https://bayansafe.vercel.app`. Set `BAYANSAFE_RFID_FORWARD=0` to stop the game
+from forwarding cards.
 
 The browser also tries the reader directly. The first time, press **Connect a
 reader** and allow the port (Chrome or Edge only). After that the page opens
@@ -84,24 +88,26 @@ alone and listens for the cards the game forwards.
 
 ### Wi-Fi setup
 
-1. Keep the server running (`npm run dev`). It listens on port **3001**.
-2. Put the ESP32 on the **same 2.4 GHz network** as the computer. The ESP32
+1. Keep the server running if you develop locally (`npm run dev` listens on
+   port **3001**). For the deployed site no local server is needed.
+2. Put the ESP32 on any **2.4 GHz network** with internet access. The ESP32
    cannot join a 5 GHz-only network.
 3. Power the board. If it cannot join the saved network it creates the access
    point **`BayanSafe-Setup`** (password `bayansafe` — check the sketch).
 4. Connect to that access point and open the setup page. Choose the Wi-Fi
-   network and set **Server URL** to the computer's LAN address, for example:
+   network and set **Server URL** to the site:
 
    ```text
-   http://192.168.254.138:3001
+   https://bayansafe.vercel.app
    ```
 
-   Find the address with `ipconfig` (IPv4 Address). Do not use `localhost`:
-   that would point the ESP32 at itself.
+   For local development use the computer's LAN address instead, for example
+   `http://192.168.254.138:3001` (find it with `ipconfig`). Do not use
+   `localhost`: that would point the ESP32 at itself.
 5. Save. The serial monitor should print `WiFi connected.`, the board's IP and
    the `Server URL`.
-6. If Windows asks, allow Node.js through the firewall on **private**
-   networks. The ESP32 must be able to reach TCP port 3001.
+6. If you develop locally, allow Node.js through the Windows firewall on
+   **private** networks. The ESP32 must be able to reach TCP port 3001.
 7. Open the register page or the account page. Scan a card: the page says
    `READY TO SCAN`, then fills in the UID.
 
@@ -111,12 +117,13 @@ If the available network is 5 GHz only, use the USB fallback above (or a
 To reset the saved Wi-Fi settings, hold the BOOT button (GPIO 0) for three
 seconds while the board starts, or send `R` over the serial monitor.
 
-The two endpoints involved are:
+The endpoints involved are:
 
 | Method | Path | Purpose |
 | ------ | ---- | ------- |
-| `GET`  | `/api/rfid/stream` | Browser keeps this open and receives `scan` events |
-| `POST` | `/api/rfid/scan`   | ESP32 posts `{ "uid": "A1B2C3D4" }` |
+| `GET`  | `/api/rfid/stream`      | Browser keeps this open and receives `scan` events |
+| `GET`  | `/api/rfid/latest`      | Browser polls for scans (works across server instances) |
+| `POST` | `/api/rfid/scan`        | ESP32 posts `{ "uid": "A1B2C3D4" }` |
 
 Set `RFID_BRIDGE_TOKEN` in `server/.env` and enter the same text in the setup
 page to require a shared secret on the POST.
