@@ -947,6 +947,7 @@
 
     .rfid-foot {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem;
@@ -973,6 +974,23 @@
     }
 
     .rfid-link:hover { color: #1a0500; }
+
+    /* The phone's NFC scan button: a real button, so it is easy to tap. */
+    .rfid-link--nfc {
+        padding: 0.4rem 0.75rem;
+        background: #1f6f43;
+        border: 1px solid #14512f;
+        border-radius: 999px;
+        color: #f3f7e8;
+        text-decoration: none;
+        font-size: 0.72rem;
+        letter-spacing: 0.02em;
+    }
+
+    .rfid-link--nfc:hover {
+        background: #175735;
+        color: #fff;
+    }
 
     .rfid-field.is-taken {
         border-color: #8a1c1c;
@@ -1977,6 +1995,7 @@ html.snap-scroll {
 
     .rfid-foot {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem;
@@ -2003,6 +2022,23 @@ html.snap-scroll {
     }
 
     .rfid-link:hover { color: #1a0500; }
+
+    /* The phone's NFC scan button: a real button, so it is easy to tap. */
+    .rfid-link--nfc {
+        padding: 0.4rem 0.75rem;
+        background: #1f6f43;
+        border: 1px solid #14512f;
+        border-radius: 999px;
+        color: #f3f7e8;
+        text-decoration: none;
+        font-size: 0.72rem;
+        letter-spacing: 0.02em;
+    }
+
+    .rfid-link--nfc:hover {
+        background: #175735;
+        color: #fff;
+    }
 
     .rfid-field.is-taken {
         border-color: #8a1c1c;

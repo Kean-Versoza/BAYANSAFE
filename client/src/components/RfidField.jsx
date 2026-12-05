@@ -39,8 +39,21 @@ export default function RfidField({
   optional = false,
   hint = '',
 }) {
-  const { uid, scans, status, message, canSerial, connected, connectSerial, disconnect, clear } =
-    useRfidReader({ enabled, onScan });
+  const {
+    uid,
+    scans,
+    status,
+    message,
+    canSerial,
+    canNfc,
+    nfcOn,
+    connected,
+    connectSerial,
+    disconnect,
+    startNfc,
+    stopNfc,
+    clear,
+  } = useRfidReader({ enabled, onScan });
 
   // The parent may hand in a new function on every render (a form usually
   // does). Keeping the latest one in a ref means a card is still passed up
@@ -120,6 +133,12 @@ export default function RfidField({
               Connect a reader
             </button>
           )
+        )}
+
+        {canNfc && enabled && (
+          <button type="button" className="rfid-link rfid-link--nfc" onClick={nfcOn ? stopNfc : startNfc}>
+            {nfcOn ? 'Stop phone NFC' : 'Scan with phone NFC'}
+          </button>
         )}
       </div>
     </div>

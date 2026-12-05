@@ -69,6 +69,10 @@ export function useRfidReader({ enabled = true, onScan, autoSerial = false } = {
   const [failed, setFailed] = useState(false);
   // True while the server-side scan stream is connected
   const [streamOn, setStreamOn] = useState(false);
+  // The phone's own NFC reader (Web NFC, Chrome on Android)
+  const [canNfc, setCanNfc] = useState(false);
+  const [nfcOn, setNfcOn] = useState(false);
+  const nfcRef = useRef(null);
 
   // The keys that were typed since the last card, and when they came
   const bufferRef = useRef({ text: '', at: 0 });
@@ -88,6 +92,12 @@ export function useRfidReader({ enabled = true, onScan, autoSerial = false } = {
 
   useEffect(() => {
     setCanSerial(typeof navigator !== 'undefined' && 'serial' in navigator);
+  }, []);
+
+  useEffect(() => {
+    // Web NFC is available in Chrome for Android when the page is served
+    // over HTTPS (or localhost). iPhones do not offer it in the browser.
+    setCanNfc(typeof window !== 'undefined' && 'NDEFReader' in window);
   }, []);
 
   /** A card was read. */
@@ -520,6 +530,123 @@ export function useRfidReader({ enabled = true, onScan, autoSerial = false } = {
     };
   }, [enabled, autoSerial, openSerialPort]);
 
+  /* ------------------------------------------------------------------
+     The phone's own NFC reader (Chrome on Android)
+     ------------------------------------------------------------------ */
+
+  /**
+   * Starts reading NFC tags with the phone. The card UID is the tag's serial
+   * number, which is the same kind of value the ESP32 reader sends.
+   */
+  const startNfc = useCallback(async () => {
+    if (typeof window === 'undefined' || !('NDEFReader' in window)) {
+      setFailed(true);
+      setMessage(
+        'This phone cannot scan NFC in the browser. Use Chrome on Android, or type the card number.',
+      );
+      return;
+    }
+
+    if (nfcRef.current) return;
+
+    setFailed(false);
+    setMessage('Hold the phone over the card...');
+
+    try {
+      const controller = new AbortController();
+      const reader = new window.NDEFReader();
+      nfcRef.current = { reader, controller };
+
+      await reader.scan({ signal: controller.signal });
+
+      reader.addEventListener('reading', (event) => {
+        // The serial number is the tag UID (04:a1:b2:...). If the tag holds
+        // an NDEF text or URL record, that is used as a fallback.
+        let card = event?.serialNumber || '';
+
+        if (!card && event?.message?.records) {
+          for (const record of event.message.records) {
+            try {
+              if (record.recordType === 'text') {
+                card = new TextDecoder(record.encoding || 'utf-8').decode(record.data);
+              } else if (record.recordType === 'url') {
+                const url = new TextDecoder().decode(record.data);
+                card = url.split(/[/=]/).filter(Boolean).pop() || '';
+              }
+            } catch {
+              card = '';
+            }
+            if (card) break;
+          }
+        }
+
+        if (report(card, 'nfc')) {
+          setMessage('Card read with NFC.');
+        } else if (!card) {
+          setMessage('That tag has no readable ID. Try the RFID reader or type the number.');
+        }
+      });
+
+      reader.addEventListener('readingerror', () => {
+        setMessage('That card could not be read over NFC. Try the RFID reader or type the number.');
+      });
+
+      setNfcOn(true);
+      setMessage('NFC ready. Hold the phone over the card.');
+    } catch (err) {
+      nfcRef.current = null;
+      setNfcOn(false);
+      setFailed(true);
+
+      if (err?.name === 'NotAllowedError') {
+        setMessage('NFC permission was refused. Allow it and try again.');
+      } else if (err?.name === 'NotSupportedError') {
+        setMessage('This device does not support NFC scanning.');
+      } else if (err?.name === 'NotReadableError') {
+        setMessage('NFC is switched off. Turn it on in the phone settings and try again.');
+      } else {
+        setMessage('NFC could not start. Use Chrome on Android with NFC turned on.');
+      }
+    }
+  }, [report]);
+
+  /** Stops the phone's NFC reader. */
+  const stopNfc = useCallback(() => {
+    try {
+      nfcRef.current?.controller?.abort();
+    } catch {
+      /* already stopped */
+    }
+    nfcRef.current = null;
+    setNfcOn(false);
+    setMessage('NFC stopped.');
+  }, []);
+
+  // Stop NFC when the field is disabled or the page is left.
+  useEffect(() => {
+    if (enabled) return undefined;
+    try {
+      nfcRef.current?.controller?.abort();
+    } catch {
+      /* already stopped */
+    }
+    nfcRef.current = null;
+    setNfcOn(false);
+    return undefined;
+  }, [enabled]);
+
+  useEffect(
+    () => () => {
+      try {
+        nfcRef.current?.controller?.abort();
+      } catch {
+        /* already stopped */
+      }
+      nfcRef.current = null;
+    },
+    [],
+  );
+
   /** Lets go of the reader. */
   const disconnect = useCallback(() => {
     releaseRef.current?.();
@@ -545,7 +672,7 @@ export function useRfidReader({ enabled = true, onScan, autoSerial = false } = {
       ? 'error'
       : connecting
         ? 'connecting'
-        : serialOn
+        : serialOn || nfcOn
           ? 'connected'
           : enabled
             ? 'listening'
@@ -558,10 +685,14 @@ export function useRfidReader({ enabled = true, onScan, autoSerial = false } = {
     status,
     message,
     canSerial,
+    canNfc,
+    nfcOn,
     connected: serialOn,
     streamOn,
     connectSerial,
     disconnect,
+    startNfc,
+    stopNfc,
     clear,
   };
 }
