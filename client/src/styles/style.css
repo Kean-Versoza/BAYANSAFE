@@ -2270,3 +2270,20 @@ html.snap-scroll {
 @media (max-width: 768px) {
     .account-section--card .rfid-link--serial { display: none !important; }
 }
+
+/* The mobile .rfid-link rule gives links a white background. The NFC button
+   is a filled button, so keep its green background and white text readable
+   on top of that rule. */
+@media (max-width: 768px) {
+    .rfid-link.rfid-link--nfc {
+        background: #1f6f43 !important;
+        border: 1px solid #14512f !important;
+        color: #ffffff !important;
+    }
+
+    .rfid-link.rfid-link--nfc:hover,
+    .rfid-link.rfid-link--nfc:focus {
+        background: #175735 !important;
+        color: #ffffff !important;
+    }
+}
