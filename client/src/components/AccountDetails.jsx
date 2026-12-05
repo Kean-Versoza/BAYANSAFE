@@ -23,6 +23,8 @@ export default function AccountDetails({ user, onSaveDetails, onSavePassword, on
   const [cardBusy, setCardBusy] = useState(false);
   const [cardTaken, setCardTaken] = useState(false);
   const cardSavingRef = useRef(false);
+  // The card in the field is already the one stored on the account.
+  const cardIsSaved = Boolean(user.card) && card.trim() === user.card;
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -236,11 +238,11 @@ export default function AccountDetails({ user, onSaveDetails, onSavePassword, on
         <div className="account-actions">
           <button
             type="button"
-            className="btn-submit"
+            className={`btn-submit${cardIsSaved ? ' is-saved' : ''}`}
             onClick={() => saveCard(card)}
-            disabled={cardBusy || !card.trim() || card.trim() === (user.card ?? '')}
+            disabled={cardBusy || !card.trim() || cardIsSaved}
           >
-            {cardBusy ? 'SAVING...' : 'SAVE CARD'}
+            {cardBusy ? 'SAVING...' : cardIsSaved ? 'CARD SAVED' : 'SAVE CARD'}
           </button>
           {user.card && (
             <button type="button" className="btn-danger" onClick={unlinkCard} disabled={cardBusy}>

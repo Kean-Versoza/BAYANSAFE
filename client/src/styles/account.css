@@ -349,6 +349,19 @@
     cursor: wait;
 }
 
+/* The card is already on the account: the button is a quiet "saved" marker. */
+.account-card .btn-submit.is-saved,
+.account-card .btn-submit.is-saved:hover,
+.account-card .btn-submit.is-saved:active {
+    background: #d6d6c8;
+    color: #4a463c;
+    border-color: #8a8778;
+    box-shadow: 0 5px 0 #8a8778;
+    opacity: 1;
+    cursor: not-allowed;
+    transform: none;
+}
+
 .btn-danger {
     padding: 0.8rem 1.2rem;
     font-family: 'Pixelify Sans', sans-serif;
