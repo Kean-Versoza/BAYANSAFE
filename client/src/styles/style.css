@@ -2323,3 +2323,8 @@ html.snap-scroll {
         color: #000 !important;
     }
 }
+
+/* The note under the card field is red when phone NFC was just stopped. */
+.rfid-message.rfid-message--stopped {
+    color: #8a1c1c;
+}

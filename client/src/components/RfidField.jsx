@@ -121,7 +121,15 @@ export default function RfidField({
       {optional && !value && !taken && hint && <p className="rfid-hint">{hint}</p>}
 
       <div className="rfid-foot">
-        <p className="rfid-message">{taken ? 'This card is already registered.' : message}</p>
+        <p
+          className={`rfid-message${
+            !taken && typeof message === 'string' && message.startsWith('NFC stopped')
+              ? ' rfid-message--stopped'
+              : ''
+          }`}
+        >
+          {taken ? 'This card is already registered.' : message}
+        </p>
 
         {canSerial && enabled && (
           connected ? (
