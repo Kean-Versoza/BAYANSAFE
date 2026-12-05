@@ -349,6 +349,15 @@
     cursor: wait;
 }
 
+/* Before a card is linked SAVE CARD is disabled, but it should still look
+   like the other yellow buttons (not washed out). */
+.account-card .btn-submit:disabled:not(.is-saved) {
+    opacity: 1;
+    background: #ffe14d;
+    color: #000;
+    cursor: not-allowed;
+}
+
 /* The card is already on the account: the button is a quiet "saved" marker. */
 .account-card .btn-submit.is-saved,
 .account-card .btn-submit.is-saved:hover,
