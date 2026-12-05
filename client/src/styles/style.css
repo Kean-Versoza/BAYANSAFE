@@ -2264,3 +2264,9 @@ html.snap-scroll {
     .lb-table-desktop { display: none !important; }
     .lb-cards-mobile { display: block !important; }
 }
+
+/* On a phone the signed-in account card uses the phone's NFC or the ESP32
+   over Wi-Fi, so the desktop-only "Connect a reader" serial button is hidden. */
+@media (max-width: 768px) {
+    .account-section--card .rfid-link--serial { display: none !important; }
+}

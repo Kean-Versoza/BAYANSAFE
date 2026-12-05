@@ -129,7 +129,7 @@ export default function RfidField({
               Disconnect the reader
             </button>
           ) : (
-            <button type="button" className="rfid-link" onClick={connectSerial}>
+            <button type="button" className="rfid-link rfid-link--serial" onClick={connectSerial}>
               Connect a reader
             </button>
           )
