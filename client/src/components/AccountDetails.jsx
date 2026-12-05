@@ -87,7 +87,7 @@ export default function AccountDetails({ user, onSaveDetails, onSavePassword, on
     }
   };
 
-  const takeCardAway = async () => {
+  const unlinkCard = async () => {
     if (cardSavingRef.current) return;
 
     cardSavingRef.current = true;
@@ -243,8 +243,8 @@ export default function AccountDetails({ user, onSaveDetails, onSavePassword, on
             {cardBusy ? 'SAVING...' : 'SAVE CARD'}
           </button>
           {user.card && (
-            <button type="button" className="btn-danger" onClick={takeCardAway} disabled={cardBusy}>
-              Take the card away
+            <button type="button" className="btn-danger" onClick={unlinkCard} disabled={cardBusy}>
+              UNLINK CARD
             </button>
           )}
         </div>

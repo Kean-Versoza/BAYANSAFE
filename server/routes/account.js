@@ -291,7 +291,7 @@ router.post('/card', requireUser, async (req, res) => {
 
     res.json({
       ok: true,
-      message: card ? `Card ${card} is now linked to your account.` : 'The card was taken away.',
+      message: card ? `Card ${card} is now linked to your account.` : 'The card was unlinked.',
       user: publicUser(rows[0]),
     });
   } catch (err) {
