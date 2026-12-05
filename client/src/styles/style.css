@@ -996,12 +996,12 @@
     .rfid-link--nfc-stop {
         background: #ff4d4d;
         border-color: #8a1c1c;
-        color: #000;
+        color: #fff;
     }
 
     .rfid-link--nfc-stop:hover {
         background: #ff6b6b;
-        color: #000;
+        color: #fff;
     }
 
     .rfid-field.is-taken {
@@ -2056,12 +2056,12 @@ html.snap-scroll {
     .rfid-link--nfc-stop {
         background: #ff4d4d;
         border-color: #8a1c1c;
-        color: #000;
+        color: #fff;
     }
 
     .rfid-link--nfc-stop:hover {
         background: #ff6b6b;
-        color: #000;
+        color: #fff;
     }
 
     .rfid-field.is-taken {
@@ -2314,13 +2314,13 @@ html.snap-scroll {
     .rfid-link.rfid-link--nfc-stop {
         background: #ff4d4d !important;
         border-color: #8a1c1c !important;
-        color: #000 !important;
+        color: #fff !important;
     }
 
     .rfid-link.rfid-link--nfc-stop:hover,
     .rfid-link.rfid-link--nfc-stop:focus {
         background: #ff6b6b !important;
-        color: #000 !important;
+        color: #fff !important;
     }
 }
 
