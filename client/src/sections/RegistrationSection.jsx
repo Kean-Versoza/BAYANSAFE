@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Link } from 'react-router-dom';
 import PasswordChecklist from '../components/PasswordChecklist';
 import GoogleSignIn from '../components/GoogleSignIn';
-import RfidField from '../components/RfidField';
 import { describePasswordProblem } from '@shared/password';
 import { FORM_LOADER_MS, paintFormContents } from '../lib/skeleton';
 
@@ -20,7 +19,6 @@ export default function RegistrationSection({ pageMode = false }) {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [readTerms, setReadTerms] = useState(false);
   const [readPrivacy, setReadPrivacy] = useState(false);
-  const [rfid, setRfid] = useState('');
   const [message, setMessage] = useState(EMPTY_MESSAGE);
 
   const formRef = useRef(null);
@@ -99,9 +97,7 @@ export default function RegistrationSection({ pageMode = false }) {
       acceptedTerms: data.get('terms') === 'on',
       terms: data.get('terms') === 'on',
       policiesRead: readTerms && readPrivacy,
-      rfidUid: rfid.trim(),
     };
-    const linkedCard = rfid.trim();
 
     setSubmitting(true);
     setMessage(EMPTY_MESSAGE);
@@ -117,9 +113,7 @@ export default function RegistrationSection({ pageMode = false }) {
       if (response.ok && result.ok) {
         setMessage({
           type: 'success',
-          text: linkedCard
-            ? `${result.message} Your RFID card is linked to the account.`
-            : `${result.message} You can add an RFID card later on your account page.`,
+          text: result.message,
         });
         form.reset();
         setAcceptedTerms(false);
@@ -128,7 +122,6 @@ export default function RegistrationSection({ pageMode = false }) {
         setShowPassword(false);
         setPassword('');
         setPasswordFocused(false);
-        setRfid('');
       } else {
         const errors = Array.isArray(result.errors)
           ? result.errors
@@ -290,16 +283,6 @@ export default function RegistrationSection({ pageMode = false }) {
             id="registration-password-rules"
             visible={passwordFocused || password.length > 0}
           />
-
-          {/* Optional: link the card now instead of doing it on the account page */}
-          {open && (
-            <RfidField
-              value={rfid}
-              onChange={setRfid}
-              optional
-              hint="Tap your card on the reader now, or leave this empty and add it later on your account page."
-            />
-          )}
 
           <label className="terms">
             <input
